@@ -16,4 +16,5 @@ gem "metanorma-core", github: "metanorma/metanorma-core", branch: "main"
 gem "isodoc", "~> 3.7.9"
 gem "relaton", "~> 3.1.8"
 gem "pubid", "~> 2.0"
+gem "kaleidl", "~> 0.1" # LADL label-style profile engine (metanorma-document#215 item 5)
 gem "sassc-embedded", "~> 1.80"
