@@ -29,7 +29,8 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "iso-639"
   spec.add_dependency "roman-numerals"
-  spec.add_dependency "twitter_cldr"
+  spec.add_dependency "rhoella", "~> 0.1"
+  spec.add_dependency "rhoella-cldr", "~> 0.1"
 
   spec.add_dependency "metanorma-standoc", "~> 3.5.7"
 

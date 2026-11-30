@@ -1,5 +1,5 @@
 require "isodoc"
-require "twitter_cldr"
+require "rhoella"
 require "iso-639"
 
 module IsoDoc
@@ -54,8 +54,8 @@ module IsoDoc
 
       def session(isoxml, _out)
         set(:session_number, isoxml.at(ns("//bibdata/ext/session/number"))
-            &.text&.to_i&.localize
-            &.to_rbnf_s("SpelloutRules", "spellout-ordinal")&.capitalize)
+            &.text&.to_i&.then { |n| Rhoella.ordinal(n, locale: "en") }
+            &.capitalize)
         set(:session_date, isoxml.at(ns("//bibdata/ext/session/date"))&.text)
         set(:session_collaborator,
             isoxml.at(ns("//bibdata/ext/session/collaborator"))&.text)
