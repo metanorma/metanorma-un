@@ -1301,9 +1301,9 @@ RSpec.describe Metanorma::UN do
     Asciidoctor.convert(input, *OPTIONS)
 
     html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: Andale Mono;]m)
-    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: Zapf Chancery;]m)
-    expect(html).to match(%r[h1,\sh2,\sh3,\sh4,\sh5,\sh6,\s\.h2Annex[^}]+font-family: Comic Sans;]m)
+    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "Andale Mono";]m)
+    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: "Zapf Chancery";]m)
+    expect(html).to match(%r[h1,\sh2,\sh3,\sh4,\sh5,\sh6,\s\.h2Annex[^}]+font-family: "Comic Sans";]m)
   end
 
   it "processes sections" do
