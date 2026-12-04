@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rhoella", "~> 0.1"
   spec.add_dependency "rhoella-cldr", "~> 0.1"
 
-  spec.add_dependency "metanorma-standoc", "~> 3.5.7"
+  spec.add_dependency "metanorma-standoc", "~> 3.5.42"
 
   # AdapterElement#to_xml must keep the bibdata whitespace verbatim
   # (lutaml/lutaml-model#1277, shipped in 0.8.196): older resolvations
