@@ -31,6 +31,8 @@ Gem::Specification.new do |spec|
   spec.add_dependency "roman-numerals"
   spec.add_dependency "rhoella", "~> 0.3"
 
+  spec.add_dependency "lutaml-model", "~> 0.8.196"
+
   spec.add_dependency "metanorma-standoc", "~> 3.5.42"
 
 
