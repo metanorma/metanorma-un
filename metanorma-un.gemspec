@@ -30,16 +30,9 @@ Gem::Specification.new do |spec|
   spec.add_dependency "iso-639"
   spec.add_dependency "roman-numerals"
   spec.add_dependency "rhoella", "~> 0.3"
-  spec.add_dependency "rhoella-cldr", "~> 0.1"
 
   spec.add_dependency "metanorma-standoc", "~> 3.5.42"
 
-  # AdapterElement#to_xml must keep the bibdata whitespace verbatim
-  # (lutaml/lutaml-model#1277, shipped in 0.8.196): older resolvations
-  # compound the serializer's default indent onto whitespace-only text
-  # nodes during isodoc's bibdata round-trip and drift the version/note
-  # content against the fixtures.
-  spec.add_dependency "lutaml-model", "~> 0.8.196"
 
   spec.add_development_dependency "debug"
   spec.add_development_dependency "canon", "~> 0.3"
