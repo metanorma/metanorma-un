@@ -176,8 +176,15 @@ module Metanorma
           .merge(output_formats: ::Metanorma::UN::Processor.new.output_formats))
       end
 
+      # HTML comes from the document-model engine (metanorma-core); the old
+      # IsoDoc HTML converter is removed.
       def html_converter(node)
-        IsoDoc::UN::HtmlConvert.new(html_extract_attributes(node))
+        Metanorma::Core::Isodoc.create(
+          :un, presxml: false, html_engine: :document,
+                lang: node&.attr("language") || "en",
+                script: (node && html_extract_attributes(node)[:script]) ||
+                  "Latn"
+        )
       end
 
       def doc_converter(node)

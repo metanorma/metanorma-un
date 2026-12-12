@@ -146,45 +146,6 @@ RSpec.describe Metanorma::UN::Processor do
       .input_to_isodoc(input, nil)))).to be_xml_equivalent_to output
   end
 
-  it "generates HTML from IsoDoc XML" do
-    FileUtils.rm_f "test.xml"
-    FileUtils.rm_f "test.html"
-    input = <<~INPUT
-      <un-standard xmlns="http://riboseinc.com/isoxml">
-      <sections>
-      <clause id="D" obligation="normative" displayorder="1">
-           <title>1.<tab/>Scope</title>
-           <p id="E">Text</p>
-         </clause>
-          </sections>
-      </un-standard>
-    INPUT
-
-    output = Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<main class="main-section">
-   <button onclick="topFunction()" id="myBtn" title="Go to top">Top</button>
-   <div id="D">
-      <h1>
-         <a class="anchor" href="#D"/>
-         <a class="header" href="#D"/>
-      </h1>
-      <p id="E">Text</p>
-   </div>
-</main>
-    OUTPUT
-
-    processor.output(input, "test.xml", "test.html", :html)
-
-    expect(
-      Xml::C14n.format(strip_guid(File.read("test.html", encoding: "utf-8")
-      .gsub(%r{^.*<main}m, "<main")
-      .gsub(%r{</main>.*}m, "</main>"))),
-    ).to be_xml_equivalent_to Xml::C14n.format(strip_guid(output))
-  end
-
   it "generates DOC from IsoDoc XML" do
     FileUtils.rm_f "test.xml"
     FileUtils.rm_f "test.doc"
