@@ -11,7 +11,7 @@ require "spec_helper"
 # round-tripping as "<version>\n    ") and both the content and the
 # encoding annotations of the affected values drift.
 RSpec.describe "IsoDoc::UN metadata encoding class" do
-  let(:csdc) { IsoDoc::UN::HtmlConvert.new({ toc: true }) }
+  let(:csdc) { IsoDoc::UN::WordConvert.new({ toc: true }) }
 
   let(:input) do
     <<~"INPUT"

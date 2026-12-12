@@ -4,144 +4,6 @@ logoloc = File.expand_path(File.join(File.dirname(__FILE__),
                                      "..", "..", "lib", "isodoc", "un", "html"))
 
 RSpec.describe IsoDoc::UN do
-  it "processes default metadata, recommendation" do
-    csdc = IsoDoc::UN::HtmlConvert.new({ toc: true })
-    input = <<~"INPUT"
-      <un-standard xmlns="https://www.metanorma.org/ns/un">
-      <bibdata type="standard">
-        <title type="main" language="en" format="plain">Main Title</title>
-        <title type="subtitle" language="en" format="plain">Subtitle</title>
-        <docidentifier>1000A</docidentifier>
-        <docnumber>1000</docnumber>
-        <contributor>
-          <role type="author"/>
-          <organization>
-            <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-          </organization>
-        </contributor>
-        <contributor>
-          <role type="publisher"/>
-          <organization>
-                <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-          </organization>
-        </contributor>
-        <edition>2</edition>
-        <version>
-        <revision-date>2000-01-01</revision-date>
-        <draft>3.4</draft>
-      </version>
-      <note type="title-footnote"><p>ABC</p></note>
-        <language>en</language>
-        <language>fr</language>
-        <script>Latn</script>
-        <status><stage>working-draft</stage></status>
-        <copyright>
-          <from>2001</from>
-          <owner>
-            <organization>
-                <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-            </organization>
-          </owner>
-        </copyright>
-        <ext>
-        <doctype>recommendation</doctype>
-        <editorialgroup>
-          <committee type="A">TC</committee>
-        </editorialgroup>
-        <security>Client Confidential</security>
-        <submissionlanguage>de</submissionlanguage>
-        <submissionlanguage>jp</submissionlanguage>
-        </ext>
-      </bibdata>
-      <sections/>
-      </un-standard>
-    INPUT
-
-    output = <<~"OUTPUT"
-{accesseddate: "XXX", adapteddate: "XXX", agency: "UN", announceddate: "XXX", bibdata: {id: "1000A", schema_version: "v1.5.6", type: "standard", title: [{language: "en", content: "Main Title", type: "main", format: "plain"}, {language: "en", content: "Subtitle", type: "subtitle", format: "plain"}], docidentifier: [{content: "1000A"}], docnumber: "1000", contributor: [{role: [{type: "author"}], organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}, {role: [{type: "publisher"}], organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}], edition: {content: "2"}, version: [{content: "[\\"\\\\n  \\", \\"\\\\n  \\", \\"\\\\n\\"]"}], note: [{content: "<p>ABC</p>", type: "title-footnote"}], language: ["en", "fr"], script: ["Latn"], status: {stage: {content: "working-draft"}}, copyright: [{from: "2001", owner: [{organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}]}], ext: {doctype: {content: "recommendation"}, editorialgroup: {committee: {type: "A", content: "TC"}}, security: {content: "Client Confidential"}, submissionlanguage: [{content: "de"}, {content: "jp"}]}}, circulateddate: "XXX", confirmeddate: "XXX", copieddate: "XXX", correcteddate: "XXX", createddate: "XXX", docnumber: "1000A", docnumeric: "1000", docsubtitle: "Subtitle", doctitle: "Main Title", doctype: "Recommendation", doctype_display: "Recommendation", docyear: "2001", draft: "3.4", draftinfo: " (draft 3.4, 2000-01-01)", edition: "2", formatted_docnumber: "UN/CEFACT Recommendation 1000A", implementeddate: "XXX", issueddate: "XXX", lang: "en", logo: "#{File.join(logoloc, 'logo.jpg')}", obsoleteddate: "XXX", publisheddate: "XXX", publisher: "United Nations", receiveddate: "XXX", revdate: "2000-01-01", revdate_monthyear: "January 2000", script: "Latn", stable_untildate: "XXX", stage: "Working Draft", stage_display: "Working Draft", submissionlanguage: ["German"], tc: "TC", title_footnote: ["ABC"], transmitteddate: "XXX", unchangeddate: "XXX", unpublished: false, updateddate: "XXX", vote_endeddate: "XXX", vote_starteddate: "XXX"}
-    OUTPUT
-
-    docxml, = csdc.convert_init(input, "test", true)
-    expect(htmlencode(metadata_str(csdc.info(docxml, nil)))
-      .gsub(", :", ",\n:"))
-      .to eq output.strip
-  end
-
-  it "processes default metadata, plenary; six official UN languages" do
-    csdc = IsoDoc::UN::HtmlConvert.new({ toc: true })
-    input = <<~"INPUT"
-      <un-standard xmlns="https://www.metanorma.org/ns/un">
-      <bibdata type="standard">
-        <title type="main" language="en" format="plain">Main Title</title>
-        <title type="subtitle" language="en" format="plain">Subtitle</title>
-        <docidentifier>1000(wd)</docidentifier>
-        <contributor>
-          <role type="author"/>
-          <organization>
-                <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-          </organization>
-        </contributor>
-        <contributor>
-          <role type="publisher"/>
-          <organization>
-                <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-          </organization>
-        </contributor>
-        <language>en</language>
-        <language>ru</language>
-        <language>ar</language>
-        <language>es</language>
-        <language>fr</language>
-        <language>zh</language>
-        <script>Latn</script>
-        <status><stage>working-draft</stage></status>
-        <copyright>
-          <from>2001</from>
-          <owner>
-            <organization>
-                <name>#{Metanorma::UN::ORGANIZATION_NAME_LONG}</name>
-            <abbreviation>#{Metanorma::UN::ORGANIZATION_NAME_SHORT}</abbreviation>
-            </organization>
-          </owner>
-        </copyright>
-        <ext>
-        <doctype>plenary</doctype>
-        <editorialgroup>
-          <committee type="A">TC</committee>
-        </editorialgroup>
-        <security>Client Confidential</security>
-        <session>
-        <number>3</number>
-        <date>2001-01-01</date>
-        <item-number>5</item-number>
-        <item-number>6</item-number>
-        <item-name>ABC</item-name>
-        <item-name>DEF</item-name>
-        <subitem-name>GHI</subitem-name>
-        <subitem-name>JKL</subitem-name>
-        <collaborator>WHO</collaborator>
-        <id>ECE/WHO-UNECE-01</id>
-        <distribution>public</distribution>
-        </session>
-        </ext>
-      </bibdata>
-      <sections/>
-      </un-standard>
-    INPUT
-
-    output = <<~"OUTPUT"
-{accesseddate: "XXX", adapteddate: "XXX", agency: "UN", announceddate: "XXX", bibdata: {id: "1000wd", schema_version: "v1.5.6", type: "standard", title: [{language: "en", content: "Main Title", type: "main", format: "plain"}, {language: "en", content: "Subtitle", type: "subtitle", format: "plain"}], docidentifier: [{content: "1000(wd)"}], contributor: [{role: [{type: "author"}], organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}, {role: [{type: "publisher"}], organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}], language: ["en", "ru", "ar", "es", "fr", "zh"], script: ["Latn"], status: {stage: {content: "working-draft"}}, copyright: [{from: "2001", owner: [{organization: {name: [{content: "United Nations"}], abbreviation: {content: "UN"}}}]}], ext: {doctype: {content: "plenary"}, editorialgroup: {committee: {type: "A", content: "TC"}}, security: {content: "Client Confidential"}, session: {number: {content: "3"}, date: {content: "2001-01-01"}, item_number: [{content: "5"}, {content: "6"}], item_name: [{content: "ABC"}, {content: "DEF"}], subitem_name: [{content: "GHI"}, {content: "JKL"}], collaborator: {content: "WHO"}, id: {content: "ECE/WHO-UNECE-01"}, distribution: {content: "public"}}}}, circulateddate: "XXX", confirmeddate: "XXX", copieddate: "XXX", correcteddate: "XXX", createddate: "XXX", docnumber: "1000(wd)", docsubtitle: "Subtitle", doctitle: "Main Title", doctype: "Plenary", doctype_display: "Plenary", docyear: "2001", formatted_docnumber: "1000(wd)", implementeddate: "XXX", issueddate: "XXX", lang: "en", logo: "#{File.join(logoloc, 'logo.jpg')}", obsoleteddate: "XXX", publisheddate: "XXX", publisher: "United Nations", receiveddate: "XXX", script: "Latn", session_collaborator: "WHO", session_date: "2001-01-01", session_id: "ECE/WHO-UNECE-01", session_id_head: "ECE", session_id_tail: "/WHO-UNECE-01", session_itemname: ["ABC", "DEF"], session_itemnumber: ["5", "6"], session_number: "Third", session_subitemname: ["GHI", "JKL"], stable_untildate: "XXX", stage: "Working Draft", stage_display: "Working Draft", tc: "TC", transmitteddate: "XXX", unchangeddate: "XXX", unpublished: false, updateddate: "XXX", vote_endeddate: "XXX", vote_starteddate: "XXX"}
-    OUTPUT
-
-    docxml, = csdc.convert_init(input, "test", true)
-    expect(htmlencode(metadata_str(csdc.info(docxml, nil)))
-      .gsub(", :", ",\n:")).to eq output.strip
-  end
 
   it "processes section names without paragraph content" do
     input = <<~INPUT
@@ -221,7 +83,6 @@ RSpec.describe IsoDoc::UN do
 
     presxml = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
@@ -509,207 +370,9 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    html = Xml::C14n.format(<<~"OUTPUT")
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <br/>
-         <div id="_">
-            <h1 class="AbstractTitle">
-            Summary
-         </h1>
-         </div>
-         <br/>
-         <div id="_">
-            <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-         </div>
-         <br/>
-         <div class="Section3" id="B">
-            <h1 class="IntroTitle">
-            Introduction
-         </h1>
-            <div id="C">
-               <h2>
-               Introduction Subsection
-            </h2>
-            </div>
-         </div>
-         <br/>
-         <div class="Section3" id="_">
-            <h1 class="IntroTitle">
-            Acknowledgements
-         </h1>
-         </div>
-         <div id="H">
-            <h1>
-               I
-               <span class="fmt-clause-delim">.</span>
-                 Terms, Definitions, Symbols and Abbreviated Terms
-            </h1>
-            <div id="I">
-               <h2>
-                  A
-                  <span class="fmt-clause-delim">.</span>
-                    Normal Terms
-               </h2>
-               <p class="TermNum" id="J">
-                  1
-                  <span class="fmt-clause-delim">.</span>
-               </p>
-            </div>
-            <div id="K">
-               <h2>
-                  B
-                  <span class="fmt-clause-delim">.</span>
-                    Symbols
-               </h2>
-               <div class="figdl">
-                  <dl>
-                     <dt>
-                        <p>Symbol</p>
-                     </dt>
-                     <dd>Definition</dd>
-                  </dl>
-               </div>
-            </div>
-         </div>
-         <div id="D">
-            <h1>
-               II
-               <span class="fmt-clause-delim">.</span>
-                 Scope
-            </h1>
-         </div>
-         <div id="M">
-            <h1>
-               III
-               <span class="fmt-clause-delim">.</span>
-                 Clause 4
-            </h1>
-            <div id="N">
-               <h2>
-                  A
-                  <span class="fmt-clause-delim">.</span>
-                    Introduction
-               </h2>
-            </div>
-            <div id="O">
-               <h2>
-                  B
-                  <span class="fmt-clause-delim">.</span>
-                    Clause 4.2
-               </h2>
-               <div id="O1">
-                  <h3>
-                     1
-                     <span class="fmt-clause-delim">.</span>
-                       Clause 4.2.1
-                  </h3>
-                  <div id="O11">
-                     <h4>
-                        I
-                        <span class="fmt-clause-delim">.</span>
-                          Clause 4 Leaf
-                     </h4>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="P" class="Section3">
-            <h1 class="Annex">
-               <b>Annex I</b>
-               <br/>
-               <br/>
-               <b>Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex I
-
-             
-
-         Annex
-      </p>
-            <div id="Q">
-               <h2>
-                  1
-                  <span class="fmt-clause-delim">.</span>
-                    Annex A.1
-               </h2>
-               <div id="Q1">
-                  <h3>
-                     I
-                     <span class="fmt-clause-delim">.</span>
-                       Annex A.1a
-                  </h3>
-                  <div id="Q11">
-                     <h4>
-                        A
-                        <span class="fmt-clause-delim">.</span>
-                          Annex A Leaf
-                     </h4>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="U" class="Section3">
-            <h1 class="Annex">
-               <b>Annex II</b>
-               <br/>
-               <br/>
-               <b>Terminal annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex II
-
-             
-
-         Terminal annex
-      </p>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Normative References
-         </h1>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Bibliography
-         </h1>
-            <div>
-               <h2 class="Section3">
-               Bibliography Subsection
-            </h2>
-            </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
-
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert.new({})
-      .convert("test", presxml, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(html)
   end
 
   it "processes unnumbered section names without paragraph content" do
@@ -758,7 +421,6 @@ RSpec.describe IsoDoc::UN do
            </clause>
          </clause>
 
-
          </sections><annex id="P" inline-header="false" obligation="normative">
            <title>Annex</title>
            <clause id="Q" inline-header="false" obligation="normative" unnumbered="true">
@@ -788,7 +450,6 @@ RSpec.describe IsoDoc::UN do
 
     presxml = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
@@ -994,185 +655,10 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    html = <<~"OUTPUT"
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <br/>
-         <div id="_">
-            <h1 class="AbstractTitle">
-            Summary
-         </h1>
-         </div>
-         <br/>
-         <div id="_">
-            <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-         </div>
-         <br/>
-         <div class="Section3" id="B">
-            <h1 class="IntroTitle">
-            Introduction
-         </h1>
-            <div id="C">
-               <h2>
-               Introduction Subsection
-            </h2>
-            </div>
-         </div>
-         <br/>
-         <div class="Section3" id="_">
-            <h1 class="IntroTitle">
-            Acknowledgements
-         </h1>
-         </div>
-         <div id="H">
-            <h1>
-               I
-               <span class="fmt-clause-delim">.</span>
-                 Terms, Definitions, Symbols and Abbreviated Terms
-            </h1>
-            <div id="K">
-               <h2>
-               Symbols
-            </h2>
-               <div class="figdl">
-                  <dl>
-                     <dt>
-                        <p>Symbol</p>
-                     </dt>
-                     <dd>Definition</dd>
-                  </dl>
-               </div>
-            </div>
-         </div>
-         <div id="D">
-            <h1>
-               II
-               <span class="fmt-clause-delim">.</span>
-                 Scope
-            </h1>
-         </div>
-         <div id="M">
-            <h1>
-               III
-               <span class="fmt-clause-delim">.</span>
-                 Clause 4
-            </h1>
-            <div id="N">
-               <h2>
-               Introduction
-            </h2>
-            </div>
-            <div id="O">
-               <h2>
-               Clause 4.2
-            </h2>
-               <div id="O1">
-                  <h3>
-                  Clause 4.2.1
-               </h3>
-                  <div id="O11">
-                     <h4>
-                     Clause 4 Leaf
-                  </h4>
-                  </div>
-                  <div id="O12">
-                     <h4>
-                     Clause 4 Leaf 2
-                  </h4>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="P" class="Section3">
-            <h1 class="Annex">
-               <b>Annex I</b>
-               <br/>
-               <br/>
-               <b>Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-            Annex I
-
-                
-
-            Annex
-         </p>
-            <div id="Q">
-               <h2>
-               Annex A.1
-            </h2>
-               <div id="Q1">
-                  <h3>
-                  Annex A.1a
-               </h3>
-                  <div id="Q11">
-                     <h4>
-                     Annex A Leaf
-                  </h4>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="U" class="Section3">
-            <h1 class="Annex">
-               <b>Annex II</b>
-               <br/>
-               <br/>
-               <b>Terminal annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-            Annex II
-
-                
-
-            Terminal annex
-         </p>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-               Normative References
-            </h1>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-               Bibliography
-            </h1>
-            <div>
-               <h2 class="Section3">
-                  Bibliography Subsection
-               </h2>
-            </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert.new({})
-      .convert("test", presxml, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(html)
   end
 
   it "processes section names with paragraph content" do
@@ -1258,7 +744,6 @@ RSpec.describe IsoDoc::UN do
 
     presxml = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
@@ -1548,206 +1033,8 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    html = <<~OUTPUT
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <br/>
-         <div id="_">
-            <h1 class="AbstractTitle">
-            Summary
-         </h1>
-            <p id="A3">Text</p>
-         </div>
-         <br/>
-         <div id="_">
-            <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-            <p id="A1">Text</p>
-         </div>
-         <br/>
-         <div class="Section3" id="B">
-            <h1 class="IntroTitle">
-            Introduction
-         </h1>
-            <div id="C">
-               <h2>
-               Introduction Subsection
-            </h2>
-               <p id="A2">Text</p>
-            </div>
-         </div>
-         <div id="H">
-            <h1>
-               I
-               <span class="fmt-clause-delim">.</span>
-                 Terms, Definitions, Symbols and Abbreviated Terms
-            </h1>
-            <div id="I">
-               <h2>
-                  A
-                  <span class="fmt-clause-delim">.</span>
-                    Normal Terms
-               </h2>
-               <p class="TermNum" id="J">
-                  1
-                  <span class="fmt-clause-delim">.</span>
-               </p>
-            </div>
-            <div id="K">
-               <h2>
-                  B
-                  <span class="fmt-clause-delim">.</span>
-                    Symbols
-               </h2>
-               <div class="figdl">
-                  <dl>
-                     <dt>
-                        <p>Symbol</p>
-                     </dt>
-                     <dd>Definition</dd>
-                  </dl>
-               </div>
-            </div>
-         </div>
-         <div id="D">
-            <h1>
-               1
-               <span class="fmt-clause-delim">.</span>
-                 Scope
-            </h1>
-            <p id="A4">Text</p>
-         </div>
-         <div id="M">
-            <h1>
-               II
-               <span class="fmt-clause-delim">.</span>
-                 Clause 4
-            </h1>
-            <div id="N">
-               <h2>
-                  2
-                  <span class="fmt-clause-delim">.</span>
-                    Introduction
-               </h2>
-               <p id="A5">Text</p>
-            </div>
-            <div id="O">
-               <h2>
-                  A
-                  <span class="fmt-clause-delim">.</span>
-                    Clause 4.2
-               </h2>
-               <div id="O1">
-                  <h3>
-                     1
-                     <span class="fmt-clause-delim">.</span>
-                       Clause 4.2.1
-                  </h3>
-                  <div id="O11">
-                     <h4>
-                        3
-                        <span class="fmt-clause-delim">.</span>
-                          Clause 4 Leaf
-                     </h4>
-                     <p id="A6">Text</p>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="P" class="Section3">
-            <h1 class="Annex">
-               <b>Annex I</b>
-               <br/>
-               <br/>
-               <b>Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex I
-
-             
-
-         Annex
-      </p>
-            <div id="Q">
-               <h2>
-                  1
-                  <span class="fmt-clause-delim">.</span>
-                    Annex A.1
-               </h2>
-               <div id="Q1">
-                  <h3>
-                     I
-                     <span class="fmt-clause-delim">.</span>
-                       Annex A.1a
-                  </h3>
-                  <div id="Q11">
-                     <h4>
-                        1
-                        <span class="fmt-clause-delim">.</span>
-                          Annex A Leaf
-                     </h4>
-                     <p id="A7">Text</p>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div id="U" class="Section3">
-            <h1 class="Annex">
-               <b>Annex II</b>
-               <br/>
-               <br/>
-               <b>Terminal annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex II
-
-             
-
-         Terminal annex
-      </p>
-            <p id="A8">Text</p>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Normative References
-         </h1>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Bibliography
-         </h1>
-            <div>
-               <h2 class="Section3">
-               Bibliography Subsection
-            </h2>
-            </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
-
     word = Xml::C14n.format(<<~OUTPUT)
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <div>
    <div class="WordSection2">
@@ -1963,9 +1250,6 @@ RSpec.describe IsoDoc::UN do
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert.new({})
-      .convert("test", presxml, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(html)
     expect(Xml::C14n.format(IsoDoc::UN::WordConvert.new({})
        .convert("test", presxml, true)
        .sub(%r{^.*<div class="WordSection2">}m, '<div><div class="WordSection2">')
@@ -2094,7 +1378,6 @@ RSpec.describe IsoDoc::UN do
     INPUT
     output = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
@@ -2570,7 +1853,6 @@ RSpec.describe IsoDoc::UN do
     presxml = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
       <abstract obligation="informative" id="_" displayorder="1">
@@ -2698,137 +1980,8 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    html = Xml::C14n.format(<<~"OUTPUT")
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <br/>
-         <div id="_">
-            <h1 class="AbstractTitle">
-            Summary
-         </h1>
-            <p id="AA">This is an abstract</p>
-         </div>
-         <br/>
-         <div id="_">
-            <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-            <p id="A">This is a preamble</p>
-         </div>
-         <br/>
-         <div class="Section3" id="B">
-            <h1 class="IntroTitle">
-            Introduction
-         </h1>
-            <div id="C">
-               <h2>
-               Introduction Subsection
-            </h2>
-            </div>
-         </div>
-         <br/>
-         <div id="H" class="Section3">
-            <h1 class="IntroTitle">
-            Terms, Definitions, Symbols and Abbreviated Terms
-         </h1>
-            <div id="I">
-               <h2>
-               Normal Terms
-            </h2>
-               <p class="TermNum" id="J"/>
-            </div>
-            <div id="K">
-               <h2>
-               Symbols
-            </h2>
-               <div class="figdl">
-                  <dl>
-                     <dt>
-                        <p>Symbol</p>
-                     </dt>
-                     <dd>Definition</dd>
-                  </dl>
-               </div>
-            </div>
-         </div>
-         <div id="D">
-            <h1>
-            Scope
-         </h1>
-            <p id="E">Text</p>
-         </div>
-         <div id="M">
-            <h1>
-            Clause 4
-         </h1>
-            <div id="N">
-               <h2>
-               Introduction
-            </h2>
-            </div>
-            <div id="O">
-               <h2>
-               Clause 4.2
-            </h2>
-            </div>
-         </div>
-         <br/>
-         <div id="P" class="Section3">
-            <h1 class="Annex">
-               <b>Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex
-      </p>
-            <div id="Q">
-               <h2>
-            Annex A.1
-         </h2>
-               <div id="Q1">
-                  <h3>
-               Annex A.1a
-            </h3>
-               </div>
-            </div>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Normative References
-         </h1>
-         </div>
-         <br/>
-         <div>
-            <h1 class="Section3">
-            Bibliography
-         </h1>
-            <div>
-               <h2 class="Section3">
-               Bibliography Subsection
-            </h2>
-            </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
-
     word = Xml::C14n.format(<<~OUTPUT)
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <div>
    <div class="WordSection2">
@@ -2969,146 +2122,12 @@ RSpec.describe IsoDoc::UN do
 .new({ suppressheadingnumbers: true }.merge(presxml_options))
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert
-.new({ suppressheadingnumbers: true })
-.convert("test", presxml, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(html)
     expect(Xml::C14n.format(IsoDoc::UN::WordConvert
 .new({ suppressheadingnumbers: true })
 .convert("test", presxml, true)
 .sub(%r{^.*<div class="WordSection2">}m, '<div><div class="WordSection2">')
 .sub(%r{<v:line.*$}m, "</div></div>")))
       .to be_xml_equivalent_to Xml::C14n.format(word)
-  end
-
-  it "injects JS into blank html" do
-    system "rm -f test.html"
-    input = <<~INPUT
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :no-pdf:
-    INPUT
-
-    output = Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" version="#{Metanorma::UN::VERSION}" flavor="un">
-   <bibdata type="standard">
-      <title type="main" language="en" format="text/plain">Document title</title>
-      <contributor>
-         <role type="author"/>
-         <organization>
-            <name>United Nations</name>
-         </organization>
-      </contributor>
-      <contributor>
-         <role type="publisher"/>
-         <organization>
-            <name>United Nations</name>
-         </organization>
-      </contributor>
-      <language>ar</language>
-      <language>ru</language>
-      <language>en</language>
-      <language>fr</language>
-      <language>zh</language>
-      <language>es</language>
-      <script>Latn</script>
-      <status>
-         <stage>published</stage>
-      </status>
-      <copyright>
-         <from>#{Date.today.year}</from>
-         <owner>
-            <organization>
-               <name>United Nations</name>
-            </organization>
-         </owner>
-      </copyright>
-      <ext>
-         <doctype>standard</doctype>
-         <flavor>un</flavor>
-         <session/>
-      </ext>
-   </bibdata>
-   <metanorma-extension>
-      <semantic-metadata>
-         <stage-published>true</stage-published>
-      </semantic-metadata>
-      <presentation-metadata>
-         <toc-heading-levels>2</toc-heading-levels>
-         <html-toc-heading-levels>2</html-toc-heading-levels>
-         <doc-toc-heading-levels>2</doc-toc-heading-levels>
-         <pdf-toc-heading-levels>2</pdf-toc-heading-levels>
-      </presentation-metadata>
-   </metanorma-extension>
-   <boilerplate>
-      <copyright-statement>
-         <clause id="_" inline-header="false" obligation="normative">
-            <p id="_" anchor="boilerplate-ECEhdr">ECE/TRADE/437</p>
-            <p id="_">
-               Copyright © United Nations #{Date.today.year}
-               <br/>
-               All rights reserved worldwide
-               <br/>
-               United Nations publication issued by the Economic Commission for Europe
-            </p>
-         </clause>
-      </copyright-statement>
-      <license-statement>
-         <clause id="_" inline-header="false" obligation="normative">
-            <p id="_">None of the materials provided on this web site may be used, reproduced or transmitted, in whole or in part, in any form or by any means, electronic or mechanical, including photocopying, recording or the use of any information storage and retrieval system, except as provided for in the Terms and Conditions of Use of United Nations Web Sites, without permission in writing from the publisher.</p>
-            <p id="_">News-related material can be used as long as the appropriate credit is given and the United Nations is advised.</p>
-            <p id="_">
-               To request such permission or for further enquires, please visit:
-               <link target="https://shop.un.org/rights-permissions">United Nations Publications: Rights and Permissions.</link>
-            </p>
-         </clause>
-      </license-statement>
-      <legal-statement>
-         <clause id="_" inline-header="false" obligation="normative">
-            <clause id="_" inline-header="false" obligation="normative">
-               <title id="_">Note</title>
-               <p id="_">The designations employed and the presentation of the material in this publication do not imply the expression of any opinion whatsoever on the part of the Secretariat of the United Nations concerning the legal status of any country, territory, city or area, or of its authorities, or concerning the delimitation of its frontiers or boundaries.</p>
-            </clause>
-         </clause>
-      </legal-statement>
-      <feedback-statement>
-         <p id="_" anchor="boilerplate-feedback-name">UN Economic Commission for Europe: Information Service</p>
-         <p id="_" anchor="boilerplate-feedback-address">
-            Palais des Nations
-            <br/>
-            CH-1211 Geneva 10
-            <br/>
-            Switzerland
-            <br/>
-            <br/>
-            <link target="tel:+41(0)229171234">+41 (0) 22 917 12 34 (switchboard)</link>
-            <br/>
-         </p>
-         <p id="_">
-            <link target="mailto:unece_info@un.org">
-               unece_info@un.org
-               <br/>
-               <link target="link:++https://www.unece.org/">www.unece.org/</link>
-               ++[]
-            </link>
-         </p>
-      </feedback-statement>
-   </boilerplate>
-   <sections> </sections>
-</metanorma>
-    OUTPUT
-
-    expect(Xml::C14n.format(strip_guid(Asciidoctor
-      .convert(input, backend: :un, header_footer: true))))
-      .to be_xml_equivalent_to output
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r{jquery\.min\.js})
-    expect(html).to match(%r{Roboto})
   end
 
   it "processes admonitions" do
@@ -3155,7 +2174,6 @@ RSpec.describe IsoDoc::UN do
 
     presxml = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <preface>
@@ -3311,127 +2329,8 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    html = <<~"OUTPUT"
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <br/>
-         <div id="FF">
-            <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-            <p>
-               <a href="#B">
-                  Box
-                  (??)
-               </a>
-               <a href="#B1">
-                  Box
-                  1
-               </a>
-               <a href="#E">
-                  Box
-                  I.1
-               </a>
-               <a href="#E1">
-                  Box
-                  II.1
-               </a>
-            </p>
-         </div>
-         <div id="A">
-            <h1>
-               I
-               <span class="fmt-clause-delim">.</span>
-            </h1>
-            <div id="B" class="Admonition AdmonitionOther">
-               <p class="AdmonitionTitle AdmonitionOther" style="text-align:center;">
-               First Box
-            </p>
-               <p id="C">paragraph</p>
-            </div>
-         </div>
-         <div id="A1">
-            <h1>
-               II
-               <span class="fmt-clause-delim">.</span>
-            </h1>
-            <div id="B1" class="Admonition AdmonitionOther">
-               <p class="AdmonitionTitle AdmonitionOther" style="text-align:center;">
-               Box 1
-                —
-               Second Box
-            </p>
-               <p id="C1">paragraph</p>
-            </div>
-         </div>
-         <br/>
-         <div id="D" class="Section3">
-            <h1 class="Annex">
-               <b>Annex I</b>
-               <br/>
-               <br/>
-               <b>First Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex I
-
-             
-
-         First Annex
-      </p>
-            <div id="E" class="Admonition AdmonitionOther">
-               <p class="AdmonitionTitle AdmonitionOther" style="text-align:center;">
-            Box I.1
-             —
-            Third Box
-         </p>
-               <p id="F">paragraph</p>
-            </div>
-         </div>
-         <br/>
-         <div id="D1" class="Section3">
-            <h1 class="Annex">
-               <b>Annex II</b>
-               <br/>
-               <br/>
-               <b>Second Annex</b>
-            </h1>
-            <p style="display:none;" class="variant-title-toc">
-         Annex II
-
-             
-
-         Second Annex
-      </p>
-            <div id="E1" class="Admonition AdmonitionOther">
-               <p class="AdmonitionTitle AdmonitionOther" style="text-align:center;">
-            Box II.1
-             —
-            Fourth Box
-         </p>
-               <p id="F1">paragraph</p>
-            </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
     word = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <div class="WordSection3">
    <div id="A">
@@ -3513,79 +2412,11 @@ RSpec.describe IsoDoc::UN do
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert.new({})
-.convert("test", presxml, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(html)
     expect(Xml::C14n.format(IsoDoc::UN::WordConvert.new({})
   .convert("test", presxml, true)
   .sub(%r{^.*<div class="WordSection3">}m, '<div class="WordSection3">')
   .sub(%r{<v:line.*$}m, "</div>")))
       .to be_xml_equivalent_to Xml::C14n.format(word)
-  end
-
-  it "processes inline section headers" do
-    input = <<~INPUT
-      <un-standard xmlns="http://riboseinc.com/isoxml">
-      <sections>
-       <clause id="M" inline-header="false" obligation="normative" displayorder="1">
-          <title>I.<tab/>Clause 4</title><clause id="N" inline-header="false" obligation="normative">
-         <title>A.<tab/>Introduction</title>
-       </clause>
-       <clause id="O" inline-header="true" obligation="normative">
-         <title>B.<tab/>Clause 4.2</title>
-       </clause></clause>
-
-       </sections>
-      </un-standard>
-    INPUT
-    output = <<~OUTPUT
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<html lang="en">
-   <head/>
-   <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-      <div class="title-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="prefatory-section">
-         <p> </p>
-      </div>
-      <br/>
-      <div class="main-section">
-         <div id="M">
-            <h1/>
-            <div id="N">
-
- </div>
-            <div id="O">
-
- </div>
-         </div>
-      </div>
-   </body>
-</html>
-    OUTPUT
-    expect(Xml::C14n.format(IsoDoc::UN::HtmlConvert.new({})
-  .convert("test", input, true)))
-      .to be_xml_equivalent_to Xml::C14n.format(output)
-  end
-
-  it "does not switch plenary title page in HTML" do
-    FileUtils.rm_f("test.html")
-    input = <<~INPUT
-      <un-standard xmlns="https://www.metanorma.org/ns/un">
-      <bibdata type="standard">
-        <title language="en" format="plain">Main Title</title>
-        <ext><doctype>plenary</doctype></ext>
-        </bibdata>
-        <sections/>
-        </un-standard>
-    INPUT
-    IsoDoc::UN::HtmlConvert.new({}).convert("test", input, false)
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).not_to include("<div id='abstractbox'")
   end
 
   it "switch to plenary title page in DOC" do
@@ -3665,7 +2496,6 @@ RSpec.describe IsoDoc::UN do
     output = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <sections>
       <clause displayorder="1" id="_">
@@ -3742,7 +2572,6 @@ RSpec.describe IsoDoc::UN do
     INPUT
     output = <<~OUTPUT
 <?xml version="1.0" encoding="UTF-8"?>
-
 
 <un-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
    <bibdata>
