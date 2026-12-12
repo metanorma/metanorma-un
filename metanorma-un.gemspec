@@ -29,12 +29,9 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "asciidoctor"
   spec.add_dependency "iso-639"
-  spec.add_dependency "isodoc", "~> 3.7.46"
+  spec.add_dependency "metanorma", "~> 3.0"
   spec.add_dependency "lutaml", "~> 0.12.0"
-  spec.add_dependency "metanorma", "~> 2.5.14"
-  spec.add_dependency "metanorma-core", "~> 0.2"
   spec.add_dependency "metanorma-iso"
-  spec.add_dependency "metanorma-standoc", "~> 3.5.48"
   spec.add_dependency "rhoella", "~> 0.3"
   spec.add_dependency "roman-numerals"
 
