@@ -8,6 +8,5 @@ gemspec
 
 eval_gemfile("Gemfile.devel") rescue nil
 
-gem "metanorma-core", github: "metanorma/metanorma-core", branch: "main"
 gem "kaleidl", "~> 0.1"
 gem "sassc-embedded", "~> 1.80"
