@@ -183,7 +183,8 @@ module Metanorma
           :un, presxml: false, html_engine: :document,
                 lang: node&.attr("language") || "en",
                 script: (node && html_extract_attributes(node)[:script]) ||
-                  "Latn"
+                  "Latn",
+                fonts: document_fonts(node)
         )
       end
 
