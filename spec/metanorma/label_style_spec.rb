@@ -15,4 +15,22 @@ RSpec.describe "the metanorma-un LADL label-style profile" do
     expect(style["properties"]["name"]).to eq("Un Label Style")
     expect(style["properties"]["labellers"]).not_to be_empty
   end
+
+  describe "isodoc numbering conventions" do
+    let(:instances) { Kaleidl.load_profile(profile_path)["instances"] }
+
+    def instance(name)
+      instances.find { |i| i["name"] == name }["properties"]
+    end
+
+    it "numbers the notes of the foreword in their own context" do
+      expect(instance("ForewordContext")["name"]).to eq("foreword")
+      expect(instance("ForewordNoteLabeller")["type"]).to eq("note")
+    end
+
+    it "numbers a figure inside a figure 1-1, as isodoc does" do
+      expect(instance("SubfigureLabeller")["sequence"]["ref"]).to eq("DecimalNumericSequence")
+      expect(instance("SubfigureLabelTemplate")["pattern"]).to eq("{figure} %pn-%n")
+    end
+  end
 end

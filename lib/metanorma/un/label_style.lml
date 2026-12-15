@@ -33,6 +33,7 @@ instance UnLabelStyle < LabelStyle {
     "id:table_labeller",
     "id:annex_table_labeller",
     "id:note_labeller",
+    "id:foreword_note_labeller",
     "id:example_labeller",
     "id:formula_labeller",
     "id:annex_formula_labeller",
@@ -105,7 +106,8 @@ instance UnLabelStyle < LabelStyle {
     SubclauseContext,
     AnnexContext,
     AnnexClauseContext,
-    ListContext
+    ListContext,
+    ForewordContext
   ]
 }
 
@@ -113,6 +115,15 @@ instance UnLabelStyle < LabelStyle {
 instance DocumentContext < LabelContext {
   name = "document"
   definition "Top-level document context for ISO/IEC documents"
+}
+
+// The foreword is a preface section: it takes no number, but its notes
+// number among themselves (isodoc note_anchor_names restarts the counter
+// per section).
+instance ForewordContext < LabelContext {
+  name = "foreword"
+  parent = DocumentContext
+  definition "Context for the notes of the foreword"
 }
 
 // Clause labeling
@@ -316,18 +327,18 @@ instance AnnexFigureLabeller < Labeller {
 
 // Subfigure labeling
 instance SubfigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn %n)"
+  pattern = "{figure} %pn-%n"
   definition "Template for local subfigure references"
 }
 
 instance SubfigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn %n)"
+  pattern = "{figure} %pn-%n"
   definition "Template for global subfigure references"
 }
 
 instance SubfigureLabeller < Labeller {
   id = "subfigure_labeller"
-  sequence = AlphaLowerNumericSequence
+  sequence = DecimalNumericSequence
   context = DocumentContext
   parent = FigureLabeller
   type = "subfigure"
@@ -421,6 +432,16 @@ instance NoteLabeller < Labeller {
 // (isodoc note_anchor_names) restarts the counter for every clause and
 // subclause, so notes inside subclauses bind to SubclauseContext rather
 // than continuing the enclosing clause's counter.
+instance ForewordNoteLabeller < Labeller {
+  id = "foreword_note_labeller"
+  sequence = DecimalNumericSequence
+  context = ForewordContext
+  type = "note"
+  template = [NoteSingleLabelTemplate, NoteMultipleLabelTemplate]
+  global_template = [NoteSingleGlobalLabelTemplate, NoteMultipleGlobalLabelTemplate]
+  definition "Labeller for notes within the foreword"
+}
+
 instance SubclauseNoteLabeller < Labeller {
   id = "subclause_note_labeller"
   sequence = DecimalNumericSequence
