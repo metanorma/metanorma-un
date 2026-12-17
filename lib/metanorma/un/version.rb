@@ -1,5 +1,5 @@
 module Metanorma
   module UN
-    VERSION = "0.12.32".freeze
+    VERSION = "0.12.33".freeze
   end
 end
