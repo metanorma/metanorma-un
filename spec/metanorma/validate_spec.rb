@@ -25,35 +25,39 @@ RSpec.describe Metanorma::UN do
     end
   end
 
-  it "Warns of illegal doctype" do
-    FileUtils.rm_f "test.err.html"
-    Asciidoctor.convert(<<~INPUT, backend: :un, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :nodoc:
-      :no-isobib:
-      :doctype: pizza
+  context "when compiling a document with an illegal attribute" do
+    let(:adoc) { "spec/assets/validate_tmp.adoc" }
+    let(:err) { "spec/assets/validate_tmp.diagnostics.json" }
 
-      text
-    INPUT
-    expect(File.read("test.err.html"))
-      .to include("pizza is not a legal document type")
-  end
+    def compile_with(attribute)
+      File.write(adoc, <<~INPUT)
+        = Document title
+        Author
+        :nodoc:
+        :no-isobib:
+        #{attribute}
 
-  it "Warns of illegal status" do
-    FileUtils.rm_f "test.err.html"
-    Asciidoctor.convert(<<~INPUT, backend: :un, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :nodoc:
-      :no-isobib:
-      :status: pizza
+        text
+      INPUT
+      mock_pdf
+      Metanorma::Compile.new.compile(adoc, type: "un", install_fonts: false)
+    end
 
-      text
-    INPUT
-    expect(File.read("test.err.html"))
-      .to include("pizza is not a recognised status")
+    around do |example|
+      example.run
+      Dir["spec/assets/validate_tmp*"].each { |f| FileUtils.rm_f(f) }
+    end
+
+    it "Warns of illegal doctype" do
+      compile_with(":doctype: pizza")
+      expect(File.read(err))
+        .to include("pizza is not a legal document type")
+    end
+
+    it "Warns of illegal status" do
+      compile_with(":status: pizza")
+      expect(File.read(err))
+        .to include("pizza is not a recognised status")
+    end
   end
 end
