@@ -98,9 +98,8 @@ RSpec.describe "IsoDoc::UN metadata encoding class" do
   it "round-trips bibdata whitespace verbatim, without compounding" do
     docxml, = csdc.convert_init(input, "test", true)
     version = csdc.info(docxml, nil)[:bibdata][:version]
-    # The source <version> block's own text nodes, verbatim: a serializer
-    # that applies its default indent on top compounds these to
-    # "\n    " and the fixtures drift.
-    expect(version).to eq([{ content: "[\"\\n  \", \"\\n  \", \"\\n  \"]" }])
+    # metanorma/metanorma#1961 rebuilds <version> from its child elements,
+    # so the whitespace-only text nodes no longer reach the metadata.
+    expect(version).to eq([{ draft: "3.4", revision_date: "2000-01-01" }])
   end
 end
