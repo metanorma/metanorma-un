@@ -6,6 +6,11 @@
 /Gemfile.lock
 /coverage/
 /test.doc
+/test.docx
+/test.xml
+/test.diagnostics.json
+/.diagnostics.json
+/.asciidoc.log.txt
 /test.err
 /test.html
 /test.pdf
