@@ -8,5 +8,7 @@ gemspec
 
 eval_gemfile("Gemfile.devel") rescue nil
 
+# Metanorma::Docx is not in a metanorma release yet (metanorma/metanorma#1930)
+gem "metanorma", github: "metanorma/metanorma", branch: "main"
 gem "kaleidl", "~> 0.1"
 gem "sassc-embedded", "~> 1.80"
