@@ -4,7 +4,7 @@ require "fileutils"
 RSpec.describe Metanorma::UN do
   context "when xref_error.adoc compilation" do
     around do |example|
-      FileUtils.rm_f "spec/assets/xref_error.err.html"
+      FileUtils.rm_f "spec/assets/xref_error.diagnostics.json"
       example.run
       Dir["spec/assets/xref_error*"].each do |file|
         next if file.match?(/adoc$/)
@@ -16,11 +16,16 @@ RSpec.describe Metanorma::UN do
     it "generates error file" do
       expect do
         mock_pdf
-        Metanorma::Compile
-          .new
-          .compile("spec/assets/xref_error.adoc", type: "un",
-                   install_fonts: false)
-      end.to(change { File.exist?("spec/assets/xref_error.err.html") }
+        begin
+          Metanorma::Compile
+            .new
+            .compile("spec/assets/xref_error.adoc", type: "un",
+                     install_fonts: false)
+        rescue SystemExit
+          # fatal errors make the compiler abort; that must not end the run
+          nil
+        end
+      end.to(change { File.exist?("spec/assets/xref_error.diagnostics.json") }
               .from(false).to(true))
     end
   end
