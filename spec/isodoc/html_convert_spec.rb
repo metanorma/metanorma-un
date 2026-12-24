@@ -1046,11 +1046,13 @@ RSpec.describe IsoDoc::UN do
     expect(word_paragraphs(doc, "Heading1")).to eq(expected)
     expected = [
       "A . Normal Terms", "B . Symbols", "2 . Introduction",
-      "A . Clause 4.2", "Bibliography Subsection"
+      "A . Clause 4.2", "1 . Annex A.1", "Bibliography Subsection"
     ]
     expect(word_paragraphs(doc, "Heading2")).to eq(expected)
-    expect(word_paragraphs(doc, "Heading3")).to eq(["1 . Clause 4.2.1"])
-    expect(word_paragraphs(doc, "Heading4")).to eq(["3 . Clause 4 Leaf"])
+    expect(word_paragraphs(doc, "Heading3"))
+      .to eq(["1 . Clause 4.2.1", "I . Annex A.1a"])
+    expect(word_paragraphs(doc, "Heading4"))
+      .to eq(["3 . Clause 4 Leaf", "1 . Annex A Leaf"])
     expect(word_paragraphs(doc, "ANNEX"))
       .to eq(["Annex I Annex", "Annex II Terminal annex"])
     expect(word_paragraphs(doc)).to include(

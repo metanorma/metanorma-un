@@ -158,6 +158,27 @@ RSpec.describe IsoDoc::UN do
       .to include("M", "N", "O")
   end
 
+  it "uses Word heading levels for numbered subclauses inside an annex" do
+    input = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="un">
+        <sections/>
+        <annex id="a"><fmt-title>Annex I</fmt-title>
+          <clause id="a1">
+            <fmt-title depth="2"><span class="fmt-caption-label">1.</span><tab/>Indicators</fmt-title>
+            <clause id="a11">
+              <fmt-title depth="3"><span class="fmt-caption-label">1.1.</span><tab/>Connectivity</fmt-title>
+              <p>Body text</p>
+            </clause>
+          </clause>
+        </annex>
+      </metanorma>
+    XML
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "ANNEX")).to eq(["Annex I"])
+    expect(word_paragraphs(doc, "Heading2")).to eq(["1.Indicators"])
+    expect(word_paragraphs(doc, "Heading3")).to eq(["1.1.Connectivity"])
+  end
+
   it "uses plenary title page in DOCX for plenaries" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">

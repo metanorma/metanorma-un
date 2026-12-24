@@ -40,6 +40,14 @@ module IsoDoc
       class ClauseRenderer < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
         TITLE_ELEMENTS = %w[title fmt-title fmt-xref-label variant-title].freeze
 
+        # UN annexes use the body heading styles. The ISO template's
+        # separate annex styles (a2 through a6) are absent from UN documents.
+        def title_style_for(section)
+          return super unless @context.in_annex
+
+          @resolver.mapping.heading_style([@context.section_depth, 6].min)
+        end
+
         private
 
         # AdmonitionBlock inherits ParagraphBlock. A number-only title
