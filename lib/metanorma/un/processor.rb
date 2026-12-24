@@ -12,16 +12,15 @@ module Metanorma
       def output_formats
         super.merge(
           html: "html",
-          doc: "doc",
+          doc: "docx",
           docx: "docx",
           pdf: "pdf",
         )
       end
 
-      # Metanorma::Docx reads presentation XML: without this the compile
-      # hands :docx the semantic XML, which has no fmt-* renderings.
+      # Both Word formats need the fmt-* renderings in presentation XML.
       def use_presentation_xml(ext)
-        return true if ext == :docx
+        return true if %i[doc docx].include?(ext)
 
         super
       end
@@ -54,14 +53,9 @@ module Metanorma
                  script: options[:script] || "Latn",
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
-        when :doc
-          IsoDoc::UN::WordConvert.new(options).convert(inname, isodoc_node,
-                                                       nil, outname)
-        when :docx
-          # Loaded on demand: requiring it at boot changes how relaton's
-          # models load and breaks bibdata parsing for every other output.
-          require "metanorma/docx"
-          Metanorma::Docx.convert(isodoc_node || inname, outname)
+        when :doc, :docx
+          IsoDoc::UN::Docx::Converter.new(options)
+            .convert(inname, isodoc_node, nil, outname)
         when :pdf
           IsoDoc::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil,
                                                       outname)
