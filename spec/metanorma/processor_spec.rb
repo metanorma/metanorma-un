@@ -146,11 +146,20 @@ RSpec.describe Metanorma::UN::Processor do
       .input_to_isodoc(input, nil)))).to be_xml_equivalent_to output
   end
 
+  it "loads the UN flavor without a legacy Word subclass" do
+    expect(IsoDoc::UN.const_defined?(:WordConvert, false)).to be(false)
+  end
+
   %i[doc docx].each do |format|
     it "uses presentation XML and writes a UN .docx for :#{format}" do
+      hide_const("IsoDoc::WordConvert")
       expect(processor.use_presentation_xml(format)).to be true
       input = <<~XML
         <un-standard xmlns="http://riboseinc.com/isoxml">
+          <bibdata type="standard">
+            <docidentifier>42</docidentifier>
+            <ext><doctype>recommendation</doctype></ext>
+          </bibdata>
           <sections>
             <clause id="D" obligation="normative" displayorder="1">
               <title>Scope</title>
@@ -166,7 +175,10 @@ RSpec.describe Metanorma::UN::Processor do
         expect(File).not_to exist("#{file}.doc")
         Zip::File.open("#{file}.docx") do |zip|
           xml = Nokogiri::XML(zip.read("word/document.xml"))
-          expect(xml.xpath("//w:t").map(&:text).join).to include("UNECE", "1.", "Scope", "Text")
+          expect(xml.xpath("//w:t").map(&:text).join)
+            .to include("UNECE", "Recommendation No. 42", "1.", "Scope", "Text")
+          expect(zip.read("word/header1.xml"))
+            .to include("UN/CEFACT Recommendation 42")
           expect(xml.at_xpath("//w:pStyle[@w:val='Heading1']")).not_to be_nil
         end
       end

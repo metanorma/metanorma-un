@@ -8,6 +8,18 @@ require_relative "layout"
 module IsoDoc
   module UN
     module Docx
+      # UN preface clauses can be titled. ISO walks just their children,
+      # which would drop the heading and its cross-reference bookmark.
+      class PrefaceRenderer < IsoDoc::Iso::Docx::PrefaceRenderer
+        private
+
+        def render_preface_clauses(preface, doc)
+          Array(preface.clause).each do |clause|
+            @walker.dispatch(clause, doc) unless toc_clause?(clause)
+          end
+        end
+      end
+
       # Use ISO's model, walker and block renderers, without its DIS template,
       # cover, colophon fields or custom XML parts.
       class Adapter < IsoDoc::Iso::Docx::Adapter
@@ -107,15 +119,20 @@ module IsoDoc
         end
 
         def toc?(preface)
-          @options[:toc] || preface&.clause&.any? { |c| c.type == "toc" }
+          @options.fetch(:toc) do
+            preface&.clause&.any? { |c| c.type == "toc" }
+          end
         end
 
         def front_matter?(preface)
-          return true unless @plenary
-          return @options[:toc] unless preface
+          !@plenary || toc?(preface) || preface_content?(preface)
+        end
 
-          @options[:toc] || Array(preface.foreword).any? ||
-            preface.introduction || Array(preface.clause).any?
+        def preface_content?(preface)
+          return false unless preface
+
+          Array(preface.foreword).any? || preface.introduction ||
+            Array(preface.clause).any? { |clause| clause.type != "toc" }
         end
 
         def front_matter(model, doc)
@@ -125,7 +142,7 @@ module IsoDoc
             dispatch(preface.abstract, doc) if preface&.abstract
           end
           @toc_builder.render(model, doc) if toc?(preface)
-          @preface_renderer.render(preface, doc) if preface
+          new_renderer(PrefaceRenderer).render(preface, doc) if preface
           @layout.front_break(doc)
         end
       end
