@@ -1,9 +1,11 @@
 require "spec_helper"
+require_relative "../support/docx_helper"
 
 logoloc = File.expand_path(File.join(File.dirname(__FILE__),
                                      "..", "..", "lib", "isodoc", "un", "html"))
 
 RSpec.describe IsoDoc::UN do
+  include DocxHelper
 
   it "processes section names without paragraph content" do
     input = <<~INPUT
@@ -1033,228 +1035,32 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    word = Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
-
-<div>
-   <div class="WordSection2">
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="_">
-         <h1 class="AbstractTitle">
-            Summary
-         </h1>
-         <p id="A3">Text</p>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="_">
-         <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-         <p id="A1">Text</p>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div class="Section3" id="B">
-         <h1 class="IntroTitle">
-            Introduction
-         </h1>
-         <div id="C">
-            <h2>
-               Introduction Subsection
-            </h2>
-            <p id="A2">Text</p>
-         </div>
-      </div>
-      <p> </p>
-   </div>
-   <p class="section-break">
-      <br clear="all" class="section"/>
-   </p>
-   <div class="WordSection3">
-      <div id="H">
-         <h1>
-            I
-            <span class="fmt-clause-delim">.</span>
-            <span style="mso-tab-count:1">  </span>
-            Terms, Definitions, Symbols and Abbreviated Terms
-         </h1>
-         <div id="I">
-            <h2>
-               A
-               <span class="fmt-clause-delim">.</span>
-               <span style="mso-tab-count:1">  </span>
-               Normal Terms
-            </h2>
-            <p class="TermNum" id="J">
-               1
-               <span class="fmt-clause-delim">.</span>
-            </p>
-         </div>
-         <div id="K">
-            <h2>
-               B
-               <span class="fmt-clause-delim">.</span>
-               <span style="mso-tab-count:1">  </span>
-               Symbols
-            </h2>
-            <div align="left">
-               <table class="dl">
-                  <tr>
-                     <td valign="top" align="left">
-                        <p align="left" style="margin-left:0pt;text-align:left;">Symbol</p>
-                     </td>
-                     <td valign="top">Definition</td>
-                  </tr>
-               </table>
-            </div>
-         </div>
-      </div>
-      <div id="D">
-         <h1>
-            1
-            <span class="fmt-clause-delim">.</span>
-            <span style="mso-tab-count:1">  </span>
-            Scope
-         </h1>
-         <p id="A4">Text</p>
-      </div>
-      <div id="M">
-         <h1>
-            II
-            <span class="fmt-clause-delim">.</span>
-            <span style="mso-tab-count:1">  </span>
-            Clause 4
-         </h1>
-         <div id="N">
-            <h2>
-               2
-               <span class="fmt-clause-delim">.</span>
-               <span style="mso-tab-count:1">  </span>
-               Introduction
-            </h2>
-            <p id="A5">Text</p>
-         </div>
-         <div id="O">
-            <h2>
-               A
-               <span class="fmt-clause-delim">.</span>
-               <span style="mso-tab-count:1">  </span>
-               Clause 4.2
-            </h2>
-            <div id="O1">
-               <h3>
-                  1
-                  <span class="fmt-clause-delim">.</span>
-                  <span style="mso-tab-count:1">  </span>
-                  Clause 4.2.1
-               </h3>
-               <div id="O11">
-                  <h4>
-                     3
-                     <span class="fmt-clause-delim">.</span>
-                     <span style="mso-tab-count:1">  </span>
-                     Clause 4 Leaf
-                  </h4>
-                  <p id="A6">Text</p>
-               </div>
-            </div>
-         </div>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="P" class="Section3">
-         <h1 class="Annex">
-            <b>Annex I</b>
-            <br/>
-            <br/>
-            <b>Annex</b>
-         </h1>
-         <p style="display:none;" class="variant-title-toc">
-            Annex I
-            <span style="mso-tab-count:1">  </span>
-            Annex
-         </p>
-         <div id="Q">
-            <h2>
-               1
-               <span class="fmt-clause-delim">.</span>
-               <span style="mso-tab-count:1">  </span>
-               Annex A.1
-            </h2>
-            <div id="Q1">
-               <h3>
-                  I
-                  <span class="fmt-clause-delim">.</span>
-                  <span style="mso-tab-count:1">  </span>
-                  Annex A.1a
-               </h3>
-               <div id="Q11">
-                  <h4>
-                     1
-                     <span class="fmt-clause-delim">.</span>
-                     <span style="mso-tab-count:1">  </span>
-                     Annex A Leaf
-                  </h4>
-                  <p id="A7">Text</p>
-               </div>
-            </div>
-         </div>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="U" class="Section3">
-         <h1 class="Annex">
-            <b>Annex II</b>
-            <br/>
-            <br/>
-            <b>Terminal annex</b>
-         </h1>
-         <p style="display:none;" class="variant-title-toc">
-            Annex II
-            <span style="mso-tab-count:1">  </span>
-            Terminal annex
-         </p>
-         <p id="A8">Text</p>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div>
-         <h1 class="Section3">
-            Normative References
-         </h1>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div>
-         <h1 class="Section3">
-            Bibliography
-         </h1>
-         <div>
-            <h2 class="Section3">
-               Bibliography Subsection
-            </h2>
-         </div>
-      </div>
-   </div>
-</div>
-    OUTPUT
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::WordConvert.new({})
-       .convert("test", presxml, true)
-       .sub(%r{^.*<div class="WordSection2">}m, '<div><div class="WordSection2">')
-       .sub(%r{<v:line.*$}m, "</div></div>")))
-      .to be_xml_equivalent_to Xml::C14n.format(word)
+    doc = word_document(presxml)
+    expected = [
+      "Summary", "I . Terms, Definitions, Symbols and Abbreviated Terms",
+      "1 . Scope", "II . Clause 4", "Bibliography"
+    ]
+    expect(word_paragraphs(doc, "Heading1")).to eq(expected)
+    expected = [
+      "A . Normal Terms", "B . Symbols", "2 . Introduction",
+      "A . Clause 4.2", "1 . Annex A.1", "Bibliography Subsection"
+    ]
+    expect(word_paragraphs(doc, "Heading2")).to eq(expected)
+    expect(word_paragraphs(doc, "Heading3"))
+      .to eq(["1 . Clause 4.2.1", "I . Annex A.1a"])
+    expect(word_paragraphs(doc, "Heading4"))
+      .to eq(["3 . Clause 4 Leaf", "1 . Annex A Leaf"])
+    expect(word_paragraphs(doc, "ANNEX"))
+      .to eq(["Annex I Annex", "Annex II Terminal annex"])
+    expect(word_paragraphs(doc)).to include(
+      "Foreword", "Introduction Subsection", "1 . Annex A.1",
+      "I . Annex A.1a", "1 . Annex A Leaf", "Normative References"
+    )
+    expect(word_paragraphs(doc).count("Text")).to eq(8)
+    expect(word_paragraphs(doc, "Tablebody")).to eq(%w[Symbol Definition])
   end
 
   it "processes cross-references to section names" do
@@ -1980,154 +1786,23 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    word = Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
-
-<div>
-   <div class="WordSection2">
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="_">
-         <h1 class="AbstractTitle">
-            Summary
-         </h1>
-         <p id="AA">This is an abstract</p>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="_">
-         <h1 class="ForewordTitle">
-            Foreword
-         </h1>
-         <p id="A">This is a preamble</p>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div class="Section3" id="B">
-         <h1 class="IntroTitle">
-            Introduction
-         </h1>
-         <div id="C">
-            <h2>
-               Introduction Subsection
-            </h2>
-         </div>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="H" class="Section3">
-         <h1 class="IntroTitle">
-            Terms, Definitions, Symbols and Abbreviated Terms
-         </h1>
-         <div id="I">
-            <h2>
-               Normal Terms
-            </h2>
-            <p class="TermNum" id="J"/>
-         </div>
-         <div id="K">
-            <h2>
-               Symbols
-            </h2>
-            <div align="left">
-               <table class="dl">
-                  <tr>
-                     <td valign="top" align="left">
-                        <p align="left" style="margin-left:0pt;text-align:left;">Symbol</p>
-                     </td>
-                     <td valign="top">Definition</td>
-                  </tr>
-               </table>
-            </div>
-         </div>
-      </div>
-      <p> </p>
-   </div>
-   <p class="section-break">
-      <br clear="all" class="section"/>
-   </p>
-   <div class="WordSection3">
-      <div id="D">
-         <h1>
-            Scope
-         </h1>
-         <p id="E">Text</p>
-      </div>
-      <div id="M">
-         <h1>
-            Clause 4
-         </h1>
-         <div id="N">
-            <h2>
-               Introduction
-            </h2>
-         </div>
-         <div id="O">
-            <h2>
-               Clause 4.2
-            </h2>
-         </div>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div id="P" class="Section3">
-         <h1 class="Annex">
-            <b>Annex</b>
-         </h1>
-         <p style="display:none;" class="variant-title-toc">
-         Annex
-      </p>
-         <div id="Q">
-            <h2>
-            Annex A.1
-         </h2>
-            <div id="Q1">
-               <h3>
-               Annex A.1a
-            </h3>
-            </div>
-         </div>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div>
-         <h1 class="Section3">
-            Normative References
-         </h1>
-      </div>
-      <p class="page-break">
-         <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-      </p>
-      <div>
-         <h1 class="Section3">
-            Bibliography
-         </h1>
-         <div>
-            <h2 class="Section3">
-               Bibliography Subsection
-            </h2>
-         </div>
-      </div>
-   </div>
-</div>
-    OUTPUT
-
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert
 .new({ suppressheadingnumbers: true }.merge(presxml_options))
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::WordConvert
-.new({ suppressheadingnumbers: true })
-.convert("test", presxml, true)
-.sub(%r{^.*<div class="WordSection2">}m, '<div><div class="WordSection2">')
-.sub(%r{<v:line.*$}m, "</div></div>")))
-      .to be_xml_equivalent_to Xml::C14n.format(word)
+    doc = word_document(presxml, suppressheadingnumbers: true)
+    paragraphs = word_paragraphs(doc)
+    expected = [
+      "Summary", "This is an abstract", "Foreword", "This is a preamble",
+      "Introduction", "Introduction Subsection",
+      "Terms, Definitions, Symbols and Abbreviated Terms", "Normal Terms",
+      "Term2", "Symbols", "Symbol", "Definition", "Scope", "Text",
+      "Clause 4", "Introduction", "Clause 4.2", "Annex", "Annex A.1",
+      "Annex A.1a", "Normative References", "Bibliography",
+      "Bibliography Subsection"
+    ]
+    expect(paragraphs.drop_while { |p| p != "Summary" }).to eq(expected)
+    expect(word_paragraphs(doc, "ANNEX")).to eq(["Annex"])
   end
 
   it "processes admonitions" do
@@ -2329,98 +2004,27 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    word = <<~OUTPUT
-<?xml version="1.0" encoding="UTF-8"?>
-
-<div class="WordSection3">
-   <div id="A">
-      <h1>
-         I
-         <span class="fmt-clause-delim">.</span>
-      </h1>
-      <div id="B" class="Admonition">
-         <p class="AdmonitionTitle" style="text-align:center;">
-               First Box
-            </p>
-         <p id="C">paragraph</p>
-      </div>
-   </div>
-   <div id="A1">
-      <h1>
-         II
-         <span class="fmt-clause-delim">.</span>
-      </h1>
-      <div id="B1" class="Admonition">
-         <p class="AdmonitionTitle" style="text-align:center;">
-               Box 1
-                —
-               Second Box
-            </p>
-         <p id="C1">paragraph</p>
-      </div>
-   </div>
-   <p class="page-break">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div id="D" class="Section3">
-      <h1 class="Annex">
-         <b>Annex I</b>
-         <br/>
-         <br/>
-         <b>First Annex</b>
-      </h1>
-      <p style="display:none;" class="variant-title-toc">
-         Annex I
-         <span style="mso-tab-count:1">  </span>
-         First Annex
-      </p>
-      <div id="E" class="Admonition">
-         <p class="AdmonitionTitle" style="text-align:center;">
-            Box I.1
-             —
-            Third Box
-         </p>
-         <p id="F">paragraph</p>
-      </div>
-   </div>
-   <p class="page-break">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div id="D1" class="Section3">
-      <h1 class="Annex">
-         <b>Annex II</b>
-         <br/>
-         <br/>
-         <b>Second Annex</b>
-      </h1>
-      <p style="display:none;" class="variant-title-toc">
-         Annex II
-         <span style="mso-tab-count:1">  </span>
-         Second Annex
-      </p>
-      <div id="E1" class="Admonition">
-         <p class="AdmonitionTitle" style="text-align:center;">
-            Box II.1
-             —
-            Fourth Box
-         </p>
-         <p id="F1">paragraph</p>
-      </div>
-   </div>
-</div>
-    OUTPUT
     expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
-    expect(Xml::C14n.format(IsoDoc::UN::WordConvert.new({})
-  .convert("test", presxml, true)
-  .sub(%r{^.*<div class="WordSection3">}m, '<div class="WordSection3">')
-  .sub(%r{<v:line.*$}m, "</div>")))
-      .to be_xml_equivalent_to Xml::C14n.format(word)
+    doc = word_document(presxml)
+    expected = [
+      "First Box", "Box 1 — Second Box", "Box I.1 — Third Box",
+      "Box II.1 — Fourth Box"
+    ]
+    expect(word_paragraphs(doc, "AdmonitionTitle")).to eq(expected)
+    expect(word_paragraphs(doc, "Admonition")).to eq(["paragraph"] * 4)
+    expect(word_paragraphs(doc, "Heading1")).to eq(["I .", "II ."])
+    headings = doc.xpath("//w:p[w:pPr/w:pStyle[@w:val='Heading1']]")
+    expect(headings.xpath("w:bookmarkStart/@w:name").map(&:text))
+      .to eq(%w[A A1])
+    expect(word_paragraphs(doc, "ANNEX"))
+      .to eq(["Annex I First Annex", "Annex II Second Annex"])
+    expect(doc.xpath("//w:bookmarkStart/@w:name").map(&:text))
+      .to include("B", "B1", "E", "E1", "C", "C1", "F", "F1")
   end
 
-  it "switch to plenary title page in DOC" do
-    FileUtils.rm_f("test.doc")
+  it "switch to plenary title page in DOCX" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -2430,13 +2034,12 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new({}).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include("This is a plenary page")
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "Masthead")).to eq(["United Nations"])
+    expect(doc.xpath("//w:drawing").size).to eq(1)
   end
 
-  it "switch to plenary title page in DOC if any bibdata/ext/section" do
-    FileUtils.rm_f("test.doc")
+  it "switch to plenary title page in DOCX if any bibdata/ext/session" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -2448,13 +2051,12 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new({}).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include("This is a plenary page")
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "Masthead")).to eq(["United Nations"])
+    expect(doc.xpath("//w:drawing").size).to eq(1)
   end
 
-  it "does not switch plenary title page in DOC if no bibdata/ext/section" do
-    FileUtils.rm_f("test.doc")
+  it "does not switch plenary title page in DOCX if no bibdata/ext/session" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -2464,9 +2066,9 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new({}).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).not_to include("This is a plenary page")
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "Masthead")).not_to eq(["United Nations"])
+    expect(doc.xpath("//w:drawing").size).to eq(0)
   end
 
   it "processes bibliography" do

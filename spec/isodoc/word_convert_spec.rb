@@ -1,11 +1,14 @@
 require "spec_helper"
+require_relative "../support/docx_helper"
 
 logoloc = File.expand_path(File.join(File.dirname(__FILE__), "..", "..", "lib",
                                      "isodoc", "un", "html"))
 
 RSpec.describe IsoDoc::UN do
+  include DocxHelper
+
   it "processes default metadata, recommendation" do
-    csdc = IsoDoc::UN::WordConvert.new({ toc: true })
+    csdc = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
     input = <<~"INPUT"
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -68,7 +71,7 @@ RSpec.describe IsoDoc::UN do
   end
 
   it "processes default metadata, plenary" do
-    csdc = IsoDoc::UN::WordConvert.new({ toc: true })
+    csdc = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
     input = <<~"INPUT"
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -147,31 +150,36 @@ RSpec.describe IsoDoc::UN do
        </sections>
       </un-standard>
     INPUT
-    output = <<~OUTPUT
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<div class="WordSection3">
-   <div id="M">
-      <h1/>
-      <div id="N">
-
- </div>
-      <div id="O">
-
- </div>
-   </div>
-</div>
-    OUTPUT
-    expect(Xml::C14n.format(IsoDoc::UN::WordConvert.new({})
-      .convert("test", input, true)
-      .sub(%r{^.*<div class="WordSection3">}m, '<div class="WordSection3">')
-      .sub(%r{<v:line.*$}m, "</div>")))
-      .to be_xml_equivalent_to Xml::C14n.format(output)
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "Heading1")).to eq(["I.Clause 4"])
+    expect(word_paragraphs(doc, "Heading2"))
+      .to eq(["A.Introduction", "B.Clause 4.2"])
+    expect(doc.xpath("//w:bookmarkStart/@w:name").map(&:text))
+      .to include("M", "N", "O")
   end
 
-  it "uses plenary title page in DOC for plenaries" do
-    FileUtils.rm_f("test.doc")
+  it "uses Word heading levels for numbered subclauses inside an annex" do
+    input = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="un">
+        <sections/>
+        <annex id="a"><fmt-title>Annex I</fmt-title>
+          <clause id="a1">
+            <fmt-title depth="2"><span class="fmt-caption-label">1.</span><tab/>Indicators</fmt-title>
+            <clause id="a11">
+              <fmt-title depth="3"><span class="fmt-caption-label">1.1.</span><tab/>Connectivity</fmt-title>
+              <p>Body text</p>
+            </clause>
+          </clause>
+        </annex>
+      </metanorma>
+    XML
+    doc = word_document(input)
+    expect(word_paragraphs(doc, "ANNEX")).to eq(["Annex I"])
+    expect(word_paragraphs(doc, "Heading2")).to eq(["1.Indicators"])
+    expect(word_paragraphs(doc, "Heading3")).to eq(["1.1.Connectivity"])
+  end
+
+  it "uses plenary title page in DOCX for plenaries" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -181,16 +189,14 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new({ toc: true })
+    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
       .convert("test", input, true)
-    IsoDoc::UN::WordConvert.new({ toc: true }).convert("test", presxml, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include("This is a plenary page")
-    expect(html).to include('class="zzContents"')
+    doc = word_document(presxml, toc: true)
+    expect(word_paragraphs(doc, "Masthead")).to eq(["United Nations"])
+    expect(word_paragraphs(doc, "zzContents")).to eq(["Contents"])
   end
 
-  it "removes intro page page in DOC for plenaries with no ToC" do
-    FileUtils.rm_f("test.doc")
+  it "removes the intro page in DOCX for plenaries with no ToC" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -200,14 +206,13 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new(toc: false).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include("This is a plenary page")
-    expect(html).not_to include('class="zzContents"')
+    doc = word_document(input, toc: false)
+    expect(word_paragraphs(doc, "Masthead")).to eq(["United Nations"])
+    expect(word_paragraphs(doc, "zzContents")).to be_empty
+    expect(word_sections(doc).size).to eq(2)
   end
 
   it "populates abstract box if there is an abstract" do
-    FileUtils.rm_f("test.doc")
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -218,13 +223,13 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new(toc: false).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include('<a name="abstractbox" id="abstractbox">')
+    doc = word_document(input, toc: false)
+    expect(word_paragraphs(doc, "Summary")).to eq(["Summary"])
+    expect(word_sections(doc).first).to include("123")
+    expect(doc.at_xpath("//w:p[w:r/w:t='123']/w:pPr/w:pBdr")).not_to be_nil
   end
 
   it "does not populate abstract box if there is no abstract" do
-    FileUtils.rm_f("test.doc")
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -234,13 +239,12 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new(toc: false).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).not_to include('<a name="abstractbox" id="abstractbox">')
+    doc = word_document(input, toc: false)
+    expect(word_paragraphs(doc, "Summary")).to be_empty
+    expect(doc.xpath("//w:pPr/w:pBdr[w:bottom and w:left]")).to be_empty
   end
 
-  it "does not used plenary title page in DOC for recommendations" do
-    FileUtils.rm_f("test.doc")
+  it "does not use the plenary title page in DOCX for recommendations" do
     input = <<~INPUT
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -250,14 +254,13 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new(toc: true).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).not_to include('<a name="abstractbox" id="abstractbox">')
-    expect(html).not_to include("<v:shapetype")
+    doc = word_document(input, toc: true)
+    expect(word_paragraphs(doc, "CoverCommittee")).to eq(["UNECE"])
+    expect(word_paragraphs(doc, "Summary")).to be_empty
+    expect(doc.xpath("//w:drawing")).to be_empty
   end
 
   it "processes plenary preface" do
-    FileUtils.rm_f("test.doc")
     input = <<~INPUT
       <un-standard xmlns="http://riboseinc.com/isoxml">
       <bibdata type="standard">
@@ -273,7 +276,7 @@ RSpec.describe IsoDoc::UN do
          </clause>
          </introduction>
          <abstract obligation="informative" displayorder="3">
-         <p id="AA">This is an abstract</o>
+         <p id="AA">This is an abstract</p>
          </abstract>
          <clause id="H" obligation="normative" displayorder="4"><title>Terms, Definitions, Symbols and Abbreviated Terms</title><terms id="I" obligation="normative">
            <title>Normal Terms</title>
@@ -288,79 +291,19 @@ RSpec.describe IsoDoc::UN do
            </dl>
          </definitions>
          </clause>
-          </preface><sections>
+          </preface><sections/>
+      </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new({}).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    section1 = html
-      .sub(%r{^.*<div class="WordSection1">}m, '<div class="WordSection1">')
-      .sub(%r{<div class="WordSection2">.*$}m, "")
-    section2 = html
-      .sub(%r{^.*<div class="WordSection2">}m, '<div class="WordSection2">')
-      .sub(%r{<p class="MsoNormal">\s*<br clear="all" class="section"/>\s*</p>\s*<div class="WordSection3">.*$}m, "")
-    expect(html).to include("<v:shapetype")
-    expect(section1).to include("This is an abstract")
-    expect(Xml::C14n.format(section2)).to be_xml_equivalent_to Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
-
-
-<div class="WordSection2">
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div>
-      <h1 class="ForewordTitle"/>
-      <p class="MsoNormal">
-         <a name="A" id="A"/>
-         This is a preamble
-      </p>
-   </div>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div class="Section3">
-      <a name="B" id="B"/>
-      <h1 class="IntroTitle"/>
-      <div>
-         <a name="C" id="C"/>
-      </div>
-   </div>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div class="Section3">
-      <a name="H" id="H"/>
-      <h1 class="IntroTitle"/>
-      <div>
-         <a name="I" id="I"/>
-         <p class="TermNum">
-            <a name="J" id="J"/>
-         </p>
-      </div>
-      <div>
-         <a name="K" id="K"/>
-         <div align="left">
-            <table class="dl">
-               <tr>
-                  <td valign="top" align="left">
-                     <p align="left" style="margin-left:0pt;text-align:left;" class="MsoNormal">Symbol</p>
-                  </td>
-                  <td valign="top">Definition</td>
-               </tr>
-            </table>
-         </div>
-      </div>
-   </div>
-   <p class="MsoNormal"> </p>
-</div>
-    OUTPUT
+    doc = word_document(input)
+    cover, front, body = word_sections(doc)
+    expect(doc.xpath("//w:drawing").size).to eq(1)
+    expect(cover).to include("This is an abstract")
+    expect(front).not_to include("This is an abstract")
+    expect_preface(doc, front)
+    expect(body).to be_empty
   end
 
-  it "removes WordSection2 if empty" do
-    FileUtils.rm_f("test.doc")
+  it "omits empty front matter when the TOC is disabled" do
     input = <<~INPUT
       <un-standard xmlns="http://riboseinc.com/isoxml">
       <bibdata type="standard">
@@ -370,15 +313,14 @@ RSpec.describe IsoDoc::UN do
           </preface><sections/>
           </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new({ toc: true })
+    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
       .convert("test", input, true)
-    IsoDoc::UN::WordConvert.new({}).convert("test", presxml, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).not_to include('<div class="WordSection2"')
+    doc = word_document(presxml, toc: false)
+    expect(word_sections(doc).size).to eq(2)
+    expect(word_paragraphs(doc, "zzContents")).to be_empty
   end
 
-  it "does not removes WordSection2 if no preface but ToC" do
-    FileUtils.rm_f("test.doc")
+  it "keeps front matter for a TOC without a preface" do
     input = <<~INPUT
       <un-standard xmlns="http://riboseinc.com/isoxml">
       <bibdata type="standard">
@@ -388,15 +330,15 @@ RSpec.describe IsoDoc::UN do
           <sections><clause id="A"><title depth="1">A</title></clause></sections>
           </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new({ toc: true })
+    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
       .convert("test", input, true)
-    IsoDoc::UN::WordConvert.new({ toc: true }).convert("test", presxml, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to include('<div class="WordSection2"')
+    doc = word_document(presxml, toc: true)
+    expect(word_sections(doc).size).to eq(3)
+    expect(word_sections(doc)[1]).to include("Contents")
+    expect(word_paragraphs(doc, "zzContents")).to eq(["Contents"])
   end
 
   it "processes recommendation preface" do
-    FileUtils.rm_f("test.doc")
     input = <<~"INPUT"
       <un-standard xmlns="http://riboseinc.com/isoxml">
       <bibdata type="standard">
@@ -415,7 +357,7 @@ RSpec.describe IsoDoc::UN do
          </introduction>
          <abstract obligation="informative" displayorder="3">
          <title>Summary</title>
-         <p id="AA">This is an abstract</o>
+         <p id="AA">This is an abstract</p>
          </abstract>
          <clause id="H" obligation="normative" displayorder="4"><title>Terms, Definitions, Symbols and Abbreviated Terms</title><terms id="I" obligation="normative">
            <title>Normal Terms</title>
@@ -433,113 +375,38 @@ RSpec.describe IsoDoc::UN do
           </preface><sections/>
           </un-standard>
     INPUT
-    IsoDoc::UN::WordConvert.new({}).convert("test", input, false)
-    html = File.read("test.doc", encoding: "utf-8")
-    section1 = html
-      .sub(%r{^.*<div class="WordSection1">}m, '<div class="WordSection1">')
-      .sub(%r{<div class="WordSection2">.*$}m, "")
-    section2 = html
-      .sub(%r{^.*<div class="WordSection2">}m, '<div class="WordSection2">')
-      .sub(%r{<p class="MsoNormal">\s*<br clear="all" class="section"/>\s*</p>\s*<div class="WordSection3">.*$}m, "")
-    expect(section1).not_to include("This is an abstract")
-    expect(Xml::C14n.format(section2))
-      .to be_xml_equivalent_to Xml::C14n.format(<<~OUTPUT)
-<?xml version="1.0" encoding="UTF-8"?>
+    doc = word_document(input)
+    cover, front, body = word_sections(doc)
+    expect(cover).not_to include("This is an abstract")
+    expect(front).to include("This is an abstract", "ECE/TRADE/437",
+                             "Copyright © United Nations #{Date.today.year}",
+                             "All rights reserved worldwide",
+                             "The designations employed and the presentation")
+    expect_preface(doc, front)
+    expect(body).to be_empty
+  end
 
+  def expect_abstract_and_heading(doc)
+    expect(word_paragraphs(doc).count("This is an abstract")).to eq(1)
+    headings = doc.xpath("//w:p[w:bookmarkStart[@w:name='H']]")
+    expect(headings.map { |p| p.xpath(".//w:t").text })
+      .to eq(["Terms, Definitions, Symbols and Abbreviated Terms"])
+  end
 
-<div class="WordSection2">
-   <div>
-      <div class="boilerplate-legal">
-         <div>
-            <a name="_" id="_"/>
-            <div>
-               <a name="_" id="_"/>
-               <p class="MsoNormal">
-                  <a name="_" id="_"/>
-                  The designations employed and the presentation of the material in this publication do not imply the expression of any opinion whatsoever on the part of the Secretariat of the United Nations concerning the legal status of any country, territory, city or area, or of its authorities, or concerning the delimitation of its frontiers or boundaries.
-               </p>
-            </div>
-         </div>
-      </div>
-      <div class="boilerplate-copyright">
-         <div>
-            <a name="_" id="_"/>
-            <p class="MsoNormal">
-               <a name="_" id="_"/>
-               ECE/TRADE/437
-            </p>
-            <p class="MsoNormal">
-               <a name="_" id="_"/>
-               Copyright © United Nations #{Date.today.year}
-               <br/>
-               All rights reserved worldwide
-               <br/>
-               United Nations publication issued by the Economic Commission for Europe
-            </p>
-         </div>
-      </div>
-   </div>
-   <div>
-      <a name="preface_container" id="preface_container"/>
-      <div>
-         <h1 class="AbstractTitle"/>
-         <p class="MsoNormal">
-            <a name="AA" id="AA"/>
-            This is an abstract
-         </p>
-      </div>
-      <div>
-         <h1 class="ForewordTitle"/>
-         <p class="MsoNormal">
-            <a name="A" id="A"/>
-            This is a preamble
-         </p>
-      </div>
-      <div class="Section3">
-         <a name="B" id="B"/>
-         <h1 class="IntroTitle"/>
-         <div>
-            <a name="C" id="C"/>
-         </div>
-      </div>
-   </div>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <p class="MsoNormal">
-      <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-   </p>
-   <div class="Section3">
-      <a name="H" id="H"/>
-      <h1 class="IntroTitle"/>
-      <div>
-         <a name="I" id="I"/>
-         <p class="TermNum">
-            <a name="J" id="J"/>
-         </p>
-      </div>
-      <div>
-         <a name="K" id="K"/>
-         <div align="left">
-            <table class="dl">
-               <tr>
-                  <td valign="top" align="left">
-                     <p align="left" style="margin-left:0pt;text-align:left;" class="MsoNormal">Symbol</p>
-                  </td>
-                  <td valign="top">Definition</td>
-               </tr>
-            </table>
-         </div>
-      </div>
-   </div>
-   <p class="MsoNormal"> </p>
-</div>
-      OUTPUT
+  def expect_preface(doc, front)
+    expect_abstract_and_heading(doc)
+    expect(front).to include("Foreword", "This is a preamble",
+                             "Introduction", "Introduction Subsection",
+                             "Terms, Definitions, Symbols and Abbreviated Terms",
+                             "Normal Terms", "Term2", "Symbol", "Definition")
+    expect(doc.xpath("//w:bookmarkStart/@w:name").map(&:text))
+      .to include("A", "B", "C", "H", "I", "K")
+    expect_preface_structure(doc)
+  end
+
+  def expect_preface_structure(doc)
+    expect(word_paragraphs(doc, "ForewordTitle")).to eq(["Foreword"])
+    expect(word_paragraphs(doc, "IntroTitle")).to eq(["Introduction"])
+    expect(word_paragraphs(doc, "Tablebody")).to eq(%w[Symbol Definition])
   end
 end

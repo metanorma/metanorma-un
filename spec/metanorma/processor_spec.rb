@@ -1,5 +1,6 @@
 require "spec_helper"
-require "fileutils"
+require "tmpdir"
+require "zip"
 
 RSpec.describe Metanorma::UN::Processor do
   registry = Metanorma::Registry.instance
@@ -14,11 +15,10 @@ RSpec.describe Metanorma::UN::Processor do
   end
 
   it "registers output formats against metanorma" do
-    output = <<~OUTPUT
-[[:doc, "doc"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
-    OUTPUT
-
-    expect(processor.output_formats.sort).to eq [[:doc, "doc"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
+    expect(processor.output_formats).to eq(
+      doc: "docx", docx: "docx", html: "html", pdf: "pdf",
+      presentation: "presentation.xml", rxl: "rxl", xml: "xml"
+    )
   end
 
   it "registers version against metanorma" do
@@ -146,51 +146,67 @@ RSpec.describe Metanorma::UN::Processor do
       .input_to_isodoc(input, nil)))).to be_xml_equivalent_to output
   end
 
-  it "generates DOC from IsoDoc XML" do
-    FileUtils.rm_f "test.xml"
-    FileUtils.rm_f "test.doc"
-    input = <<~INPUT
+  it "loads the UN flavor without a legacy Word subclass" do
+    expect(IsoDoc::UN.const_defined?(:WordConvert, false)).to be(false)
+  end
+
+  let(:word_input) do
+    <<~XML
       <un-standard xmlns="http://riboseinc.com/isoxml">
-      <sections>
-      <clause id="D" obligation="normative" displayorder="1">
-           <title>1.<tab/>Scope</title>
-           <fmt-title depth="1">1.<tab/>Scope</fmt-title>
-           <p id="E">Text</p>
-         </clause>
-          </sections>
+        <bibdata type="standard">
+          <docidentifier>42</docidentifier>
+          <ext><doctype>recommendation</doctype></ext>
+        </bibdata>
+        <sections>
+          <clause id="D" obligation="normative" displayorder="1">
+            <title>Scope</title>
+            <fmt-title depth="1">1.<tab/>Scope</fmt-title>
+            <p id="E">Text</p>
+          </clause>
+        </sections>
       </un-standard>
-    INPUT
-
-    processor.output(input, "test.xml", "test.doc", :doc)
-    expect(File.read("test.doc", encoding: "utf-8"))
-      .to include('<div class="WordSection3"><div><a name="D" id="D"></a><h1>1.<span style="mso-tab-count:1">&#xA0; </span>Scope</h1><p class="MsoNormal"><a name="E" id="E"></a>Text</p></div>')
+    XML
   end
 
-  it "asks for presentation XML for :docx" do
-    expect(processor.use_presentation_xml(:docx)).to be true
+  it "serializes both Word aliases at the same normalized destination" do
+    require "isodoc/un/docx/adapter"
+    lock = IsoDoc::UN::Docx::OutputLock
+    allow(lock).to receive(:synchronize).and_call_original
+    Dir.mktmpdir do |dir|
+      file = File.join(dir, "test.docx")
+      paths = { doc: File.join(dir, ".", "test.DOC"), docx: file }
+      writers = paths.map do |format, path|
+        Thread.new { processor.output(word_input, "test.xml", path, format) }
+      end
+      writers.each(&:value)
+      expect(lock).to have_received(:synchronize).with(file).twice
+      expect(Dir.children(dir)).to eq(["test.docx"])
+      Zip::File.open(file) do |zip|
+        doc = Nokogiri::XML(zip.read("word/document.xml"), &:strict)
+        expect(doc.xpath("//w:t").map(&:text)).to include("Text")
+        expect(zip.read("word/header1.xml"))
+          .to include("UN/CEFACT Recommendation 42")
+      end
+    end
   end
 
-  it "writes DOCX through Metanorma::Docx for :docx" do
-    FileUtils.rm_f "test.docx"
-    expect(IsoDoc::UN::WordConvert).not_to receive(:new)
-    allow(processor).to receive(:require).with("metanorma/docx")
-    docx = stub_const("Metanorma::Docx", Module.new)
-    expect(docx).to receive(:convert)
-      .with("<x/>", "test.docx") { |_, out| File.binwrite(out, "PK\x03\x04") }
-    processor.output("<x/>", "test.xml", "test.docx", :docx)
-    expect(File.binread("test.docx", 2)).to eq "PK"
-  ensure
-    FileUtils.rm_f "test.docx"
-  end
-
-  it "keeps :doc on the legacy WordConvert, not Metanorma::Docx" do
-    FileUtils.rm_f "test.doc"
-    docx = stub_const("Metanorma::Docx", Module.new)
-    expect(docx).not_to receive(:convert)
-    processor.output("<un-standard xmlns='http://riboseinc.com/isoxml'><sections/></un-standard>",
-                     "test.xml", "test.doc", :doc)
-    expect(File.binread("test.doc", 2)).not_to eq "PK"
-  ensure
-    FileUtils.rm_f "test.doc"
+  %i[doc docx].each do |format|
+    it "uses presentation XML and writes a UN .docx for :#{format}" do
+      hide_const("IsoDoc::WordConvert")
+      expect(processor.use_presentation_xml(format)).to be true
+      Dir.mktmpdir do |dir|
+        file = File.join(dir, "test")
+        processor.output(word_input, "#{file}.xml", "#{file}.#{format}", format)
+        expect(File).not_to exist("#{file}.doc")
+        Zip::File.open("#{file}.docx") do |zip|
+          xml = Nokogiri::XML(zip.read("word/document.xml"))
+          expect(xml.xpath("//w:t").map(&:text).join)
+            .to include("UNECE", "Recommendation No. 42", "1.", "Scope", "Text")
+          expect(zip.read("word/header1.xml"))
+            .to include("UN/CEFACT Recommendation 42")
+          expect(xml.at_xpath("//w:pStyle[@w:val='Heading1']")).not_to be_nil
+        end
+      end
+    end
   end
 end

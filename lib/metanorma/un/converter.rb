@@ -147,7 +147,7 @@ module Metanorma
         html_converter(node).convert("#{@filename}.presentation.xml",
                                      nil, false, "#{@filename}.html")
         doc_converter(node).convert("#{@filename}.presentation.xml",
-                                    nil, false, "#{@filename}.doc")
+                                    nil, false, "#{@filename}.docx")
         pdf_converter(node)&.convert("#{@filename}.presentation.xml",
                                      nil, false, "#{@filename}.pdf")
       end
@@ -163,10 +163,6 @@ module Metanorma
       end
 
       def html_extract_attributes(node)
-        super.merge(toc: node.attributes.has_key?("toc"))
-      end
-
-      def doc_extract_attributes(node)
         super.merge(toc: node.attributes.has_key?("toc"))
       end
 
@@ -189,7 +185,7 @@ module Metanorma
       end
 
       def doc_converter(node)
-        IsoDoc::UN::WordConvert.new(doc_extract_attributes(node))
+        IsoDoc::UN::Docx::Converter.new(html_extract_attributes(node))
       end
 
       def pdf_converter(node)
