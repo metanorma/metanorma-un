@@ -77,6 +77,10 @@ RSpec.describe IsoDoc::UN::Docx::Converter do
       expect(doc.xpath("//w:drawing")).to be_empty
       expect(doc.xpath("//w:sectPr/w:pgMar/@w:left").map(&:text))
         .to eq(%w[1077 1701 1701])
+      expect(doc.xpath("//w:sectPr/w:pgNumType").map do |node|
+        node.attributes.transform_values(&:value)
+      end).to eq([{ "fmt" => "lowerRoman" },
+                  { "fmt" => "decimal", "start" => "1" }])
       expect(doc.at_xpath("//w:pgSz/@w:w").text).to eq("11906")
       styles = Nokogiri::XML(zip.read("word/styles.xml"))
       normal = styles.at_xpath("//w:style[@w:styleId='Normal']")
