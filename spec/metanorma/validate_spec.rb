@@ -20,7 +20,7 @@ RSpec.describe Metanorma::UN do
           Metanorma::Compile
             .new
             .compile("spec/assets/xref_error.adoc", type: "un",
-                     install_fonts: false)
+                                                    install_fonts: false)
         rescue SystemExit
           # fatal errors make the compiler abort; that must not end the run
           nil
