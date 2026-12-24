@@ -3,6 +3,8 @@ require "metanorma/processor"
 module Metanorma
   module UN
     class Processor < Metanorma::Processor
+      DOCX_LOCK = Thread::Mutex.new
+
       def initialize
         @short = :un
         @input_format = :asciidoc
@@ -54,8 +56,11 @@ module Metanorma
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
-          IsoDoc::UN::Docx::Converter.new(options)
-            .convert(inname, isodoc_node, nil, outname)
+          # :doc and :docx write the same .docx file
+          DOCX_LOCK.synchronize do
+            IsoDoc::UN::Docx::Converter.new(options)
+              .convert(inname, isodoc_node, nil, outname)
+          end
         when :pdf
           IsoDoc::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil,
                                                       outname)
