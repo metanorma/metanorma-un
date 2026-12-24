@@ -2011,8 +2011,11 @@ RSpec.describe IsoDoc::UN do
       "Box II.1 — Fourth Box"
     ]
     expect(word_paragraphs(doc, "AdmonitionTitle")).to eq(expected)
-    expect(word_paragraphs(doc, "Admonition"))
-      .to eq(["I .paragraph", "II .paragraph", "paragraph", "paragraph"])
+    expect(word_paragraphs(doc, "Admonition")).to eq(["paragraph"] * 4)
+    expect(word_paragraphs(doc, "Heading1")).to eq(["I .", "II ."])
+    headings = doc.xpath("//w:p[w:pPr/w:pStyle[@w:val='Heading1']]")
+    expect(headings.xpath("w:bookmarkStart/@w:name").map(&:text))
+      .to eq(%w[A A1])
     expect(word_paragraphs(doc, "ANNEX"))
       .to eq(["Annex I First Annex", "Annex II Second Annex"])
     expect(doc.xpath("//w:bookmarkStart/@w:name").map(&:text))

@@ -150,28 +150,53 @@ RSpec.describe Metanorma::UN::Processor do
     expect(IsoDoc::UN.const_defined?(:WordConvert, false)).to be(false)
   end
 
+  let(:word_input) do
+    <<~XML
+      <un-standard xmlns="http://riboseinc.com/isoxml">
+        <bibdata type="standard">
+          <docidentifier>42</docidentifier>
+          <ext><doctype>recommendation</doctype></ext>
+        </bibdata>
+        <sections>
+          <clause id="D" obligation="normative" displayorder="1">
+            <title>Scope</title>
+            <fmt-title depth="1">1.<tab/>Scope</fmt-title>
+            <p id="E">Text</p>
+          </clause>
+        </sections>
+      </un-standard>
+    XML
+  end
+
+  it "serializes both Word aliases at the same normalized destination" do
+    require "isodoc/un/docx/adapter"
+    lock = IsoDoc::UN::Docx::OutputLock
+    allow(lock).to receive(:synchronize).and_call_original
+    Dir.mktmpdir do |dir|
+      file = File.join(dir, "test.docx")
+      paths = { doc: File.join(dir, ".", "test.DOC"), docx: file }
+      writers = paths.map do |format, path|
+        Thread.new { processor.output(word_input, "test.xml", path, format) }
+      end
+      writers.each(&:value)
+      expect(lock).to have_received(:synchronize).with(file).twice
+      expect(Dir.children(dir)).to eq(["test.docx"])
+      Zip::File.open(file) do |zip|
+        doc = Nokogiri::XML(zip.read("word/document.xml"), &:strict)
+        expect(doc.xpath("//w:t").map(&:text)).to include("Text")
+        expect(zip.read("word/header1.xml"))
+          .to include("UN/CEFACT Recommendation 42")
+      end
+    end
+  end
+
   %i[doc docx].each do |format|
     it "uses presentation XML and writes a UN .docx for :#{format}" do
       hide_const("IsoDoc::WordConvert")
       expect(processor.use_presentation_xml(format)).to be true
-      input = <<~XML
-        <un-standard xmlns="http://riboseinc.com/isoxml">
-          <bibdata type="standard">
-            <docidentifier>42</docidentifier>
-            <ext><doctype>recommendation</doctype></ext>
-          </bibdata>
-          <sections>
-            <clause id="D" obligation="normative" displayorder="1">
-              <title>Scope</title>
-              <fmt-title depth="1">1.<tab/>Scope</fmt-title>
-              <p id="E">Text</p>
-            </clause>
-          </sections>
-        </un-standard>
-      XML
       Dir.mktmpdir do |dir|
         file = File.join(dir, "test")
-        processor.output(input, "#{file}.xml", "#{file}.#{format}", format)
+        processor.output(word_input, "#{file}.xml", "#{file}.#{format}", format)
         expect(File).not_to exist("#{file}.doc")
         Zip::File.open("#{file}.docx") do |zip|
           xml = Nokogiri::XML(zip.read("word/document.xml"))

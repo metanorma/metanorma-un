@@ -8,15 +8,59 @@ require_relative "layout"
 module IsoDoc
   module UN
     module Docx
-      # UN preface clauses can be titled. ISO walks just their children,
-      # which would drop the heading and its cross-reference bookmark.
+      # The UN cover or copyright page already owns the abstract. Dispatch
+      # complete clauses so their headings and bookmarks survive the walk.
       class PrefaceRenderer < IsoDoc::Iso::Docx::PrefaceRenderer
+        def render(preface, doc)
+          clauses = Array(preface.clause).reject { |c| toc_clause?(c) }
+          intro = preface.introduction
+          render_forewords(Array(preface.foreword), doc, intro || clauses.any?)
+          render_intro(intro, doc) if intro
+          clauses.each { |clause| @walker.dispatch(clause, doc) }
+        end
+
         private
 
-        def render_preface_clauses(preface, doc)
-          Array(preface.clause).each do |clause|
-            @walker.dispatch(clause, doc) unless toc_clause?(clause)
+        def render_forewords(forewords, doc, break_after)
+          return if forewords.empty?
+
+          @context.with_foreword do
+            forewords.each { |f| render_titled_section(f, doc, :foreword) }
+            doc.page_break if break_after
           end
+        end
+
+        def render_intro(intro, doc)
+          @context.with_introduction do
+            render_titled_section(intro, doc, :introduction)
+          end
+        end
+      end
+
+      class ClauseRenderer < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+        TITLE_ELEMENTS = %w[title fmt-title fmt-xref-label variant-title].freeze
+
+        private
+
+        # AdmonitionBlock inherits ParagraphBlock. A number-only title
+        # before a box must stay a heading outside the box.
+        def untitled?(section)
+          return super unless section_title(section)
+
+          first = Array(section.element_order).find do |el|
+            el.element? && !TITLE_ELEMENTS.include?(el.name)
+          end
+          first&.name != "admonition" && super
+        end
+      end
+
+      # The compiler can schedule :doc and :docx on separate threads.
+      # Share locks across adapters without retaining every output path.
+      module OutputLock
+        LOCKS = Array.new(64) { Mutex.new }.freeze
+
+        def self.synchronize(path, &block)
+          LOCKS[path.hash % LOCKS.size].synchronize(&block)
         end
       end
 
@@ -29,6 +73,13 @@ module IsoDoc
         end
 
         def convert(input, output)
+          path = File.expand_path(output.to_s.sub(/(?:\.docx?)?\z/i, ".docx"))
+          OutputLock.synchronize(path) { render_document(input, path) }
+        end
+
+        private
+
+        def render_document(input, output)
           xml = read_xml(input)
           prepare_layout(xml, output)
           model = parse_xml(expand_figures(xml))
@@ -37,10 +88,14 @@ module IsoDoc
           reset_state(doc)
           visit_root(model, doc)
           apply_core_properties(model, doc)
-          save_document(doc.model, output.to_s.sub(/(?:\.docx?)?\z/i, ".docx"))
+          save_document(doc.model, output)
         end
 
-        private
+        def register_section_renderers(registry)
+          super
+          registry.register(Metanorma::Iso::Document::Sections::IsoClauseSection,
+                            new_renderer(ClauseRenderer))
+        end
 
         def read_xml(input)
           xml = input.to_s

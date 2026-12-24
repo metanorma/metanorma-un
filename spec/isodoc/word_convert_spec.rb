@@ -365,7 +365,15 @@ RSpec.describe IsoDoc::UN do
     expect(body).to be_empty
   end
 
+  def expect_abstract_and_heading(doc)
+    expect(word_paragraphs(doc).count("This is an abstract")).to eq(1)
+    headings = doc.xpath("//w:p[w:bookmarkStart[@w:name='H']]")
+    expect(headings.map { |p| p.xpath(".//w:t").text })
+      .to eq(["Terms, Definitions, Symbols and Abbreviated Terms"])
+  end
+
   def expect_preface(doc, front)
+    expect_abstract_and_heading(doc)
     expect(front).to include("Foreword", "This is a preamble",
                              "Introduction", "Introduction Subsection",
                              "Terms, Definitions, Symbols and Abbreviated Terms",
