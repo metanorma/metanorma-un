@@ -41,7 +41,7 @@ module IsoDoc
         def front_break(doc)
           doc.section_break do |section|
             page(section, BODY_LEFT)
-            section.page_numbering(format: "lowerRoman")
+            page_numbering(section, fmt: "lowerRoman")
             headers(section)
           end
         end
@@ -49,7 +49,7 @@ module IsoDoc
         def body(doc)
           doc.section do |section|
             page(section, BODY_LEFT)
-            section.page_numbering(format: "decimal", start: 1)
+            page_numbering(section, fmt: "decimal", start: 1)
             headers(section)
             %w[default even].each do |type|
               section.footer(type: type) { |footer| footer << page_field }
@@ -58,6 +58,13 @@ module IsoDoc
         end
 
         private
+
+        # The builder's page_numbering(format:) writes w:format, which Word
+        # ignores; the OOXML attribute is w:fmt.
+        def page_numbering(section, **attributes)
+          section.model.page_numbering =
+            Uniword::Wordprocessingml::PageNumbering.new(**attributes)
+        end
 
         def page(section, left)
           section.page_size(width: PAGE_WIDTH, height: 16_838)
