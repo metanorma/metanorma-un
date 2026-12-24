@@ -190,6 +190,22 @@ RSpec.describe Metanorma::UN::Processor do
     end
   end
 
+  it "runs :doc and :docx on two threads to the same name under DOCX_LOCK" do
+    lock = Metanorma::UN::Processor::DOCX_LOCK
+    allow(lock).to receive(:synchronize).and_call_original
+    Dir.mktmpdir do |dir|
+      file = File.join(dir, "test.docx")
+      %i[doc docx].map do |format|
+        Thread.new { processor.output(word_input, "test.xml", file, format) }
+      end.each(&:value)
+      expect(lock).to have_received(:synchronize).twice
+      Zip::File.open(file) do |zip|
+        doc = Nokogiri::XML(zip.read("word/document.xml"), &:strict)
+        expect(doc.xpath("//w:t").map(&:text)).to include("Text")
+      end
+    end
+  end
+
   %i[doc docx].each do |format|
     it "uses presentation XML and writes a UN .docx for :#{format}" do
       hide_const("IsoDoc::WordConvert")
