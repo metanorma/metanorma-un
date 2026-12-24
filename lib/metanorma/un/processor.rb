@@ -3,7 +3,6 @@ require "metanorma/processor"
 module Metanorma
   module UN
     class Processor < Metanorma::Processor
-
       def initialize
         @short = :un
         @input_format = :asciidoc
@@ -43,7 +42,7 @@ module Metanorma
         "Metanorma::UN #{Metanorma::UN::VERSION}"
       end
 
-      def output(isodoc_node, inname, outname, format, options={})
+      def output(isodoc_node, inname, outname, format, options = {})
         options_preprocess(options)
         case format
         when :html
@@ -56,16 +55,19 @@ module Metanorma
                  fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc
-          IsoDoc::UN::WordConvert.new(options).convert(inname, isodoc_node, nil, outname)
+          IsoDoc::UN::WordConvert.new(options).convert(inname, isodoc_node,
+                                                       nil, outname)
         when :docx
           # Loaded on demand: requiring it at boot changes how relaton's
           # models load and breaks bibdata parsing for every other output.
           require "metanorma/docx"
           Metanorma::Docx.convert(isodoc_node || inname, outname)
         when :pdf
-          IsoDoc::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil, outname)
+          IsoDoc::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil,
+                                                      outname)
         when :presentation
-          IsoDoc::UN::PresentationXMLConvert.new(options).convert(inname, isodoc_node, nil, outname)
+          IsoDoc::UN::PresentationXMLConvert.new(options).convert(inname,
+                                                                  isodoc_node, nil, outname)
         else
           super
         end

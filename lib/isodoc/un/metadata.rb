@@ -37,7 +37,7 @@ module IsoDoc
         lgs = extract_languages(isoxml.xpath(ns("//bibdata/language")))
         lgs.sort == %w(English French Arabic Chinese Russian Spanish).sort and
           lgs = []
-        slgs = extract_languages(isoxml.xpath(ns("//bibdata/ext/"\
+        slgs = extract_languages(isoxml.xpath(ns("//bibdata/ext/" \
                                                  "submissionlanguage")))
         lgs = [] if slgs.size == 1
         set(:doclanguage, lgs) unless lgs.empty?
