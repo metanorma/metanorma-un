@@ -4,7 +4,9 @@ module IsoDoc
   module UN
     class Xref < IsoDoc::Xref
       def clause_order_main(_docxml)
-        [{ path: "//sections/clause | //sections/terms | //sections/definitions", multi: true }]
+        [{
+          path: "//sections/clause | //sections/terms | //sections/definitions", multi: true
+        }]
       end
 
       def asset_anchor_names(doc)

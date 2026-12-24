@@ -181,10 +181,10 @@ module Metanorma
       def html_converter(node)
         Metanorma::Core::Isodoc.create(
           :un, presxml: false, html_engine: :document,
-                lang: node&.attr("language") || "en",
-                script: (node && html_extract_attributes(node)[:script]) ||
+               lang: node&.attr("language") || "en",
+               script: (node && html_extract_attributes(node)[:script]) ||
                   "Latn",
-                fonts: document_fonts(node)
+               fonts: document_fonts(node)
         )
       end
 
@@ -219,6 +219,7 @@ module Metanorma
       end
 
       def para_to_clause1(xmldoc)
+        stops = %w(p clause)
         xmldoc.xpath("//clause/p | //annex/p").each do |p|
           cl = Nokogiri::XML::Node.new("clause", xmldoc)
           cl["id"] = p["id"]
@@ -226,7 +227,7 @@ module Metanorma
           p["id"] = "_#{UUIDTools::UUID.random_create}"
           p.replace(cl)
           p.parent = cl
-          while (n = cl.next_element) && !%w(p clause).include?(n.name)
+          while (n = cl.next_element) && !stops.include?(n.name)
             n.parent = cl
           end
         end

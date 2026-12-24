@@ -3,7 +3,6 @@ require "isodoc"
 
 module IsoDoc
   module UN
-
     # A {Converter} implementation that generates HTML output, and a document
     # schema encapsulation of the document for validation
     #
@@ -15,14 +14,16 @@ module IsoDoc
 
       def pdf_stylesheet(docxml)
         case @doctype
-        when "plenary", "agenda", "budgetary" 
+        when "plenary", "agenda", "budgetary"
           "un.plenary.xsl"
         else
-          docxml.at(ns("//bibdata/ext/session/*")) ?
-            "un.plenary-attachment.xsl" : "un.recommendation.xsl"
+          if docxml.at(ns("//bibdata/ext/session/*"))
+            "un.plenary-attachment.xsl"
+          else
+            "un.recommendation.xsl"
+          end
         end
       end
     end
   end
 end
-
