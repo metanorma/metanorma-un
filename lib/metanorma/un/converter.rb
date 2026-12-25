@@ -17,6 +17,7 @@ module Metanorma
         UN_2: { category: "Document Attributes",
                 error: "%s is not a recognised status", severity: 2 },
       }.freeze
+      Ractor.make_shareable(UN_LOG_MESSAGES)
 
       def log_messages
         super.merge(UN_LOG_MESSAGES)
