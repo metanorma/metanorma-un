@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "metanorma/standoc"
+require "relaton/un"
 module Metanorma
   module Un::Document
     class Root < Lutaml::Model::Serializable
@@ -10,7 +11,7 @@ module Metanorma
         :un_document
       end
 
-      attribute :bibdata, Metadata::UnBibliographicItem
+      attribute :bibdata, ::Relaton::Un::Bibdata
       attribute :preface,
                 Metanorma::Standoc::Document::Sections::Preface
       attribute :sections,
