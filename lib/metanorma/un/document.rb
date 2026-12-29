@@ -10,6 +10,10 @@ module Metanorma
 end
 
 module Metanorma
+  module Un
+    autoload :HtmlRenderer, "metanorma/un/html_renderer"
+  end
+
   module Un::Document
     autoload :Blocks, "metanorma/un/document/blocks"
     autoload :Metadata, "metanorma/un/document/metadata"
@@ -35,7 +39,7 @@ if defined?(Metanorma::Core::Flavors)
                                       model_root: Metanorma::Un::Document::Root,
                                       pubid_module: nil,
                                       renderers: { html: lambda do |_document, **_options|
-                                        Metanorma::Html::StandardRenderer
+                                        Metanorma::Un::HtmlRenderer
                                       end },
                                     ))
 end
