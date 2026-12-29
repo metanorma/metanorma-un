@@ -12,3 +12,6 @@ font_body: '"Source Sans Pro", sans-serif'
 font_sans: '"Source Sans Pro", sans-serif'
 font_mono: '"Source Code Pro", monospace'
 font_url: ''
+cover_template: _un_cover.html.liquid
+intro_template: _un_intro.html.liquid
+boilerplate_placement: template

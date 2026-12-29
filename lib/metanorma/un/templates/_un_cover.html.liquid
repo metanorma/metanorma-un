@@ -1,0 +1,33 @@
+<header class="un-cover">
+  <div class="title-section">
+    {% if un.plenary %}
+      {% render 'un_cover_plenary', un: un, doc_id: doc_id %}
+    {% else %}
+      <p class="cover-doc-id">{% if un.recommendation %}UN/CEFACT Recommendation {% endif %}{{ doc_id | escape }} {{ un.draftinfo | escape }}</p>
+    {% endif %}
+    <div class="cover-title">
+      <h1>{{ title | escape }}{% for note in un.footnotes %}{% unless forloop.first %},{% endunless %}<sup>{{ note.mark }}</sup>{% endfor %}</h1>
+      {% if un.subtitle %}<p class="subtitle">{{ un.subtitle | escape }}</p>{% endif %}
+    </div>
+    {% if un.collaborator %}<p>Developed in Collaboration with {{ un.collaborator | escape }}</p>{% endif %}
+    <p>UNECE {{ un.year | escape }}</p>
+    {% if un.tc %}<p class="coverpage-tc-name">{{ un.tc | escape }}</p>{% endif %}
+    {% if un.doctype %}<p class="coverpage-stage">UNECE {{ un.doctype | escape }}</p>{% endif %}
+    {% if un.stage %}<p class="coverpage-maturity">{{ un.stage | escape }}</p>{% endif %}
+    {% if un.submissionlanguage != blank %}<p>Original: {{ un.submissionlanguage | escape }}</p>{% endif %}
+    {% if un.doclanguage != blank %}<p>{{ un.doclanguage | escape }} only</p>{% endif %}
+  </div>
+  {{ dates_html }}
+  {% for note in un.footnotes %}
+    <p class="title-footnote"><sup>{{ note.mark }}</sup> {{ note.html }}</p>
+  {% endfor %}
+  {{ cover_notes_html }}
+  {% if un.year %}<p>© {{ un.year | escape }} United Nations.</p>{% endif %}
+  {{ front_matter.license_html }}
+  {{ front_matter.feedback_html }}
+  {{ other_boilerplate_html }}
+  {% unless un.recommendation %}
+    {{ front_matter.legal_html }}
+    {{ front_matter.copyright_html }}
+  {% endunless %}
+</header>

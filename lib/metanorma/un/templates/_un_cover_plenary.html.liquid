@@ -1,0 +1,14 @@
+<p>United Nations <strong class="session-id">{{ un.agenda_id | escape }}</strong></p>
+<p>Economic and Social Council</p>
+{% if un.distribution %}<p>Distr.: {{ un.distribution | escape }}</p>{% endif %}
+{% if un.revision_date %}<p class="revision-date">{{ un.revision_date | escape }}</p>{% endif %}
+<p>Economic Commission for Europe</p>
+<p>UNECE Executive Committee</p>
+{% if un.session_number %}<p>{{ un.session_number | escape }} session</p>{% endif %}
+{% if un.session_date %}<p>{{ un.session_date | escape }}</p>{% endif %}
+{% if un.item_numbers.size > 0 %}
+  <p>Agenda item{% if un.item_numbers.size > 1 %}s{% endif %} {{ un.item_numbers | join: ", " | escape }}</p>
+{% endif %}
+<p class="cover-doc-id">{{ doc_id | escape }}{% if un.item_footnote %}[{{ un.item_footnote | escape }}]{% endif %}</p>
+{% for item in un.item_names %}<p class="item-name">{{ item | escape }}</p>{% endfor %}
+{% for subitem in un.subitem_names %}<p class="subitem-name">{{ subitem | escape }}</p>{% endfor %}
