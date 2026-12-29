@@ -19,6 +19,16 @@ module Metanorma
         [File.expand_path("templates", __dir__), *super]
       end
 
+      # The statement slots render individual children of boilerplate.
+      # Keep their headings out of the TOC just as render_boilerplate does.
+      def render_front_matter(doc)
+        previous = @rendering_boilerplate
+        @rendering_boilerplate = true
+        super
+      ensure
+        @rendering_boilerplate = previous
+      end
+
       def front_matter_assigns(doc)
         super.merge("un" => un_assigns(doc.bibdata),
                     "other_boilerplate_html" => other_boilerplate_html(doc))
@@ -45,14 +55,20 @@ module Metanorma
           "plenary" => PLENARY_DOCTYPES.include?(doctype) || meeting?(session),
           "recommendation" => doctype == "recommendation",
           "doctype" => doctype && i18n_doctype_label(doctype),
-          "docnumber" => extract_primary_doc_id,
+        }.merge(cover_details(bibdata), un_stage(bibdata),
+                un_languages(bibdata), un_session(session))
+      end
+
+      def cover_details(bibdata)
+        {
           "year" => cover_date_text(Array(bibdata.copyright).first&.from),
           "tc" => un_committee(bibdata),
           "subtitle" => subtitle(bibdata),
           "distribution" => bibdata.ext&.distribution,
+          "revision_date" => bibdata.version&.revision_date,
           "draftinfo" => draftinfo(bibdata),
           "footnotes" => title_footnotes(bibdata),
-        }.merge(un_stage(bibdata), un_languages(bibdata), un_session(session))
+        }
       end
 
       def un_committee(bibdata)
@@ -71,9 +87,13 @@ module Metanorma
         draft = (version&.draft || version&.content).to_s.strip
         return if draft.empty?
 
-        updated = Array(bibdata.date).find { |d| d.type == "updated" }
-        date = version.revision_date || cover_date_text(updated&.on)
+        date = version.revision_date || updated_date(bibdata)
         "(draft #{[draft, date].compact.uniq.join(', ')})"
+      end
+
+      def updated_date(bibdata)
+        updated = Array(bibdata.date).find { |d| d.type == "updated" }
+        cover_date_text(updated&.on)
       end
 
       def un_doctype(bibdata)
@@ -94,10 +114,7 @@ module Metanorma
         stage = Array(stage&.value).join.strip
         return {} if stage.empty?
 
-        {
-          "stage" => stage.split(/[-\s]+/).map(&:capitalize).join(" "),
-          "unpublished" => stage.downcase != "published",
-        }
+        { "stage" => stage.split(/[-\s]+/).map(&:capitalize).join(" ") }
       end
 
       def un_languages(bibdata)
@@ -121,20 +138,26 @@ module Metanorma
       def un_session(session)
         return {} unless session
 
-        number = session.number.to_s
         {
-          "session_number" => (ordinal(number) unless number.empty?),
+          "session_number" => ordinal(session.number),
           "session_date" => session.date,
           "agenda_id" => session.id,
+          "collaborator" => session.collaborator,
+        }.merge(agenda_items(session))
+      end
+
+      def agenda_items(session)
+        {
           "item_numbers" => Array(session.item_number),
           "item_names" => Array(session.item_name),
           "subitem_names" => Array(session.subitem_name),
           "item_footnote" => session.item_footnote,
-          "collaborator" => session.collaborator,
         }
       end
 
       def ordinal(number)
+        return if number.to_s.empty?
+
         Rhoella.ordinal(number.to_i, locale: "en").capitalize
       end
 

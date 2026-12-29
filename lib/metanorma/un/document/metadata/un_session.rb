@@ -17,12 +17,12 @@ module Metanorma
         xml do
           element "session"
           map_element "number", to: :number
-          map_element "date", to: :date
+          map_element %w[date session-date], to: :date
           map_element "item-number", to: :item_number
           map_element "item-name", to: :item_name
           map_element "subitem-name", to: :subitem_name
           map_element "collaborator", to: :collaborator
-          map_element "id", to: :id
+          map_element %w[id agenda-id], to: :id
           map_element "item-footnote", to: :item_footnote
         end
       end

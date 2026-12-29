@@ -22,7 +22,9 @@ RSpec.describe "UN document HTML cover and introduction" do
         </bibdata>
         <boilerplate>
           #{statement('copyright')}#{statement('license')}
-          #{statement('legal')}#{statement('feedback')}
+          <legal-statement><clause id="notice"><fmt-title depth="1">Legal note</fmt-title>
+            <p>Invented legal text.</p></clause></legal-statement>
+          #{statement('feedback')}
           <clause><p>Invented standalone text.</p></clause>
         </boilerplate>
         <sections><clause id="c1" displayorder="1"><fmt-title depth="1">1 Scope</fmt-title></clause></sections>
@@ -70,7 +72,10 @@ RSpec.describe "UN document HTML cover and introduction" do
     expect(cover(doc)).to include(
       "Twenty-fourth session", "Geneva, 1 May 2018", "Agenda items 6, 7",
       "ECE/1[Invented item note]", "Invented item", "Invented subitem",
-      "Invented partner", "Invented paper* Invented subtitle",
+      "Developed in Collaboration with Invented partner",
+      "Invented paper* Invented subtitle",
+      "Economic and Social Council", "Economic Commission for Europe",
+      "UNECE Executive Committee", "2000-01-01",
       "UNECE Plenary", "Working Draft", "Invented Centre", "Distr.: General",
       "GE.1", "Invented standalone text.", "Original: Spanish",
       "© 2018 United Nations.",
@@ -84,18 +89,32 @@ RSpec.describe "UN document HTML cover and introduction" do
                                   "Published: 2024-03-05")
   end
 
+  it "accepts the session date and agenda ID from the UN schema" do
+    doc = page(<<~XML)
+      <doctype>agenda</doctype>
+      <session><session-date>2018-05-01</session-date>
+        <agenda-id>ECE/TRADE/1</agenda-id></session>
+    XML
+
+    expect(cover(doc)).to include("2018-05-01", "ECE/TRADE/1")
+  end
+
   it "renders the recommendation cover and its legal introduction" do
     doc = page("<doctype>recommendation</doctype><session></session>",
-               languages: %w[en fr])
+               languages: %w[en fr], stage: "published")
 
     expect(cover(doc)).to include(
       "UN/CEFACT Recommendation ECE/1 (draft 3.4, 2000-01-01)",
       "UNECE 2018", "English, French only",
-      "Invented license text."
+      "Invented paper* Invented subtitle", "Invented license text.",
+      "Published: 2024-03-05"
     )
+    expect(doc.at_css(".un-cover .coverpage-maturity").text).to eq("Published")
     expect(cover(doc)).not_to include("session")
     intro = doc.at_css(".un-intro").text
     expect(intro).to include("Invented legal text.", "Invented copyright text.")
+    expect(intro).to include("Legal note")
+    expect(doc.at_css(".toc-nav").text).not_to include("Legal note")
     expect(doc.text.scan("Invented legal text.").size).to eq(1)
     expect(doc.text.scan("Invented license text.").size).to eq(1)
   end
