@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "moxml"
 require "isodoc/iso/docx"
 require_relative "../init"
 require_relative "cover"
@@ -126,14 +127,18 @@ module IsoDoc
         # renderers only read paragraphs there. Expose the nested blocks to
         # the clause walker, keeping the paragraphs after each image in order.
         def expand_figures(xml)
-          document = Nokogiri::XML(xml, &:huge)
-          document.css("figure > note > figure").reverse_each do |figure|
-            figure.parent.parent.add_next_sibling(figure)
-          end
-          document.css("admonition > figure").reverse_each do |figure|
-            expand_admonition(figure)
-          end
-          document.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
+          document = Moxml.new.parse(xml, strict: false)
+          document.xpath("//*[local-name()='figure']/*[local-name()='note']" \
+                         "/*[local-name()='figure']")
+            .reverse_each do |figure|
+              figure.parent.parent.add_next_sibling(figure)
+            end
+          document
+            .xpath("//*[local-name()='admonition']/*[local-name()='figure']")
+            .reverse_each do |figure|
+              expand_admonition(figure)
+            end
+          document.to_xml
         end
 
         def expand_admonition(figure)

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "moxml"
+
 module IsoDoc
   module UN
     module Docx
@@ -137,7 +139,7 @@ module IsoDoc
         end
 
         def plain(markup)
-          Nokogiri::HTML.fragment(markup.to_s).text
+          Moxml.new.parse_html_fragment(markup.to_s).children.map(&:text).join
         end
       end
     end

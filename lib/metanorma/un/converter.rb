@@ -1,5 +1,6 @@
 require "asciidoctor"
 require "metanorma-standoc"
+require "moxml"
 require "fileutils"
 
 module Metanorma
@@ -218,7 +219,7 @@ module Metanorma
       def para_to_clause1(xmldoc)
         stops = %w(p clause)
         xmldoc.xpath("//clause/p | //annex/p").each do |p|
-          cl = Nokogiri::XML::Node.new("clause", xmldoc)
+          cl = xmldoc.create_element("clause")
           cl["id"] = p["id"]
           cl["inline-header"] = "true"
           p["id"] = "_#{UUIDTools::UUID.random_create}"
