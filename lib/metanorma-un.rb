@@ -1,5 +1,4 @@
 require "metanorma/un"
-require "asciidoctor"
 require "metanorma/un/presentation"
 require "metanorma"
 
