@@ -208,7 +208,7 @@ RSpec.describe Metanorma::UN::Processor do
 
   %i[doc docx].each do |format|
     it "uses presentation XML and writes a UN .docx for :#{format}" do
-      hide_const("IsoDoc::WordConvert")
+      hide_const("IsoDoc::WordConvert") if defined?(IsoDoc::WordConvert)
       expect(processor.use_presentation_xml(format)).to be true
       Dir.mktmpdir do |dir|
         file = File.join(dir, "test")
