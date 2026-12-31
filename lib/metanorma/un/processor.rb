@@ -8,7 +8,7 @@ module Metanorma
       def initialize
         @short = :un
         @input_format = :asciidoc
-        @asciidoctor_backend = :un
+        @converter_backend = :un
       end
 
       def output_formats
