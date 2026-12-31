@@ -16,7 +16,6 @@ module Metanorma
 
   module Un::Document
     autoload :Blocks, "metanorma/un/document/blocks"
-    autoload :Metadata, "metanorma/un/document/metadata"
     autoload :Root, "metanorma/un/document/root"
     autoload :Sections, "metanorma/un/document/sections"
     autoload :UnTextElement, "metanorma/un/document/un_text_element"
