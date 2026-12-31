@@ -42,19 +42,17 @@ module Metanorma
         end
       end
 
-      def asciidoc_sub(text)
-        Metanorma::Utils::asciidoc_sub(text)
-      end
-
       def title(node, xml)
         ["en"].each do |lang|
           xml.title type: "main", language: lang, format: "text/plain" do |t|
-            t << (asciidoc_sub(node.attr("title")) || node.title)
+            t << (Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+              .apply(node.attr("title")) || node.title)
           end
           node.attr("subtitle") and
             xml.title type: "subtitle", language: lang,
                       format: "text/plain" do |t|
-              t << asciidoc_sub(node.attr("subtitle"))
+              t << Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+                .apply(node.attr("subtitle"))
             end
         end
       end
