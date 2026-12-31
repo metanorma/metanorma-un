@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module IsoDoc
+module Metanorma
   module UN
     module Docx
       # The two word_unece title pages share language and title metadata.

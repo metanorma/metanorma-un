@@ -1,7 +1,8 @@
 require "fileutils"
 
-module IsoDoc
+module Metanorma
   module UN
+    module Presentation
     module BaseConvert
       def middle_clause(_docxml)
         "//clause[parent::sections]"
@@ -40,4 +41,5 @@ module IsoDoc
       end
     end
   end
+end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module IsoDoc
+module Metanorma
   module UN
     module Docx
       # wordstyle.scss, unece.scss and the two word_unece title pages.

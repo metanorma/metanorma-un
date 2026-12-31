@@ -147,7 +147,7 @@ RSpec.describe Metanorma::UN::Processor do
   end
 
   it "loads the UN flavor without a legacy Word subclass" do
-    expect(IsoDoc::UN.const_defined?(:WordConvert, false)).to be(false)
+    expect(Metanorma::UN.const_defined?(:WordConvert, false)).to be(false)
   end
 
   let(:word_input) do
@@ -169,8 +169,8 @@ RSpec.describe Metanorma::UN::Processor do
   end
 
   it "serializes both Word aliases at the same normalized destination" do
-    require "isodoc/un/docx/adapter"
-    lock = IsoDoc::UN::Docx::OutputLock
+    require "metanorma/un/docx/adapter"
+    lock = Metanorma::UN::Docx::OutputLock
     allow(lock).to receive(:synchronize).and_call_original
     Dir.mktmpdir do |dir|
       file = File.join(dir, "test.docx")

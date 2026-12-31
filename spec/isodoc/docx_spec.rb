@@ -4,7 +4,7 @@ require "spec_helper"
 require "tmpdir"
 require "zip"
 
-RSpec.describe IsoDoc::UN::Docx::Converter do
+RSpec.describe Metanorma::UN::Docx::Converter do
   def render(xml, **options)
     Dir.mktmpdir do |dir|
       input = File.join(dir, "sample.presentation.xml")

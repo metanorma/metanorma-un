@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require_relative "../init"
+require "metanorma/iso/docx"
+require_relative "../presentation/init"
 require_relative "cover"
 require_relative "layout"
 
-module IsoDoc
+module Metanorma
   module UN
     module Docx
       # The UN cover or copyright page already owns the abstract. Dispatch
       # complete clauses so their headings and bookmarks survive the walk.
-      class PrefaceRenderer < IsoDoc::Iso::Docx::PrefaceRenderer
+      class PrefaceRenderer < Metanorma::Iso::Docx::PrefaceRenderer
         def render(preface, doc)
           clauses = Array(preface.clause).reject { |c| toc_clause?(c) }
           intro = preface.introduction
@@ -37,7 +37,7 @@ module IsoDoc
         end
       end
 
-      class ClauseRenderer < IsoDoc::Iso::Docx::Renderers::ClauseRenderer
+      class ClauseRenderer < Metanorma::Iso::Docx::Renderers::ClauseRenderer
         TITLE_ELEMENTS = %w[title fmt-title fmt-xref-label variant-title].freeze
 
         # UN annexes use the body heading styles. The ISO template's
@@ -74,7 +74,7 @@ module IsoDoc
 
       # Use ISO's model, walker and block renderers, without its DIS template,
       # cover, colophon fields or custom XML parts.
-      class Adapter < IsoDoc::Iso::Docx::Adapter
+      class Adapter < Metanorma::Iso::Docx::Adapter
         def initialize(options = {})
           super()
           @options = options

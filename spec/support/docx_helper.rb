@@ -7,7 +7,7 @@ module DocxHelper
   def word_document(xml, **options)
     Dir.mktmpdir do |dir|
       path = File.join(dir, "example.docx")
-      IsoDoc::UN::Docx::Converter.new(options)
+      Metanorma::UN::Docx::Converter.new(options)
         .convert("example.presentation.xml", xml, false, path)
       Zip::File.open(path) do |zip|
         Nokogiri::XML(zip.read("word/document.xml"), &:strict)

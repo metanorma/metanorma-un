@@ -58,14 +58,14 @@ module Metanorma
         when :doc, :docx
           # :doc and :docx write the same .docx file
           DOCX_LOCK.synchronize do
-            IsoDoc::UN::Docx::Converter.new(options)
+            Metanorma::UN::Docx::Converter.new(options)
               .convert(inname, isodoc_node, nil, outname)
           end
         when :pdf
-          IsoDoc::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil,
+          Metanorma::UN::PdfConvert.new(options).convert(inname, isodoc_node, nil,
                                                       outname)
         when :presentation
-          IsoDoc::UN::PresentationXMLConvert.new(options).convert(inname,
+          Metanorma::UN::Presentation::XMLConvert.new(options).convert(inname,
                                                                   isodoc_node, nil, outname)
         else
           super

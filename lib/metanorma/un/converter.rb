@@ -62,7 +62,7 @@ module Metanorma
       def metadata_id(node, xml)
         dn = node.attr("docnumber")
         if docstatus = node.attr("status")
-          abbr = IsoDoc::UN::Metadata.new("en", "Latn", "", @i18n)
+          abbr = Metanorma::UN::Presentation::Metadata.new("en", "Latn", "", @i18n)
             .stage_abbr(docstatus)
           dn = "#{dn}(#{abbr})" unless abbr.empty?
         end
@@ -168,7 +168,7 @@ module Metanorma
       end
 
       def presentation_xml_converter(node)
-        IsoDoc::UN::PresentationXMLConvert
+        Metanorma::UN::Presentation::XMLConvert
           .new(html_extract_attributes(node)
           .merge(output_formats: ::Metanorma::UN::Processor.new.output_formats))
       end
@@ -186,13 +186,13 @@ module Metanorma
       end
 
       def doc_converter(node)
-        IsoDoc::UN::Docx::Converter.new(html_extract_attributes(node))
+        Metanorma::UN::Docx::Converter.new(html_extract_attributes(node))
       end
 
       def pdf_converter(node)
         return nil if node.attr("no-pdf")
 
-        IsoDoc::UN::PdfConvert.new(pdf_extract_attributes(node))
+        Metanorma::UN::PdfConvert.new(pdf_extract_attributes(node))
       end
 
       def sections_cleanup(xmldoc)

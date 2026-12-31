@@ -1,6 +1,6 @@
 require "metanorma/un"
 require "asciidoctor"
-require "isodoc/un"
+require "metanorma/un/presentation"
 require "metanorma"
 
 if defined? Metanorma::Registry

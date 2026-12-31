@@ -2,7 +2,7 @@
 
 require_relative "styles"
 
-module IsoDoc
+module Metanorma
   module UN
     module Docx
       class Layout

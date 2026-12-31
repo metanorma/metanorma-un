@@ -10,8 +10,8 @@ require "spec_helper"
 # compounds onto the source's whitespace-only text nodes ("<version>\n  "
 # round-tripping as "<version>\n    ") and both the content and the
 # encoding annotations of the affected values drift.
-RSpec.describe "IsoDoc::UN metadata encoding class" do
-  let(:csdc) { IsoDoc::UN::PresentationXMLConvert.new(toc: true) }
+RSpec.describe "Metanorma::UN metadata encoding class" do
+  let(:csdc) { Metanorma::UN::Presentation::XMLConvert.new(toc: true) }
 
   let(:input) do
     <<~"INPUT"

@@ -1,8 +1,9 @@
 require "roman-numerals"
 
-module IsoDoc
+module Metanorma
   module UN
-    class Xref < IsoDoc::Xref
+    module Presentation
+    class Xref < Metanorma::Presentation::Xref
       def clause_order_main(_docxml)
         [{
           path: "//sections/clause | //sections/terms | //sections/definitions", multi: true
@@ -95,7 +96,7 @@ module IsoDoc
       end
 
       def annex_anchor_names(xml)
-        i = ::IsoDoc::XrefGen::Counter.new
+        i = ::Metanorma::Presentation::XrefGen::Counter.new
         clause_order_annex(xml).each do |a|
           xml.xpath(ns(a[:path])).each do |c|
             annex_names(c, i.increment(c).print)
@@ -192,4 +193,5 @@ module IsoDoc
       end
     end
   end
+end
 end

@@ -4,11 +4,11 @@ require_relative "../support/docx_helper"
 logoloc = File.expand_path(File.join(File.dirname(__FILE__), "..", "..", "lib",
                                      "isodoc", "un", "html"))
 
-RSpec.describe IsoDoc::UN do
+RSpec.describe Metanorma::UN do
   include DocxHelper
 
   it "processes default metadata, recommendation" do
-    csdc = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
+    csdc = Metanorma::UN::Presentation::XMLConvert.new(toc: true)
     input = <<~"INPUT"
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -71,7 +71,7 @@ RSpec.describe IsoDoc::UN do
   end
 
   it "processes default metadata, plenary" do
-    csdc = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
+    csdc = Metanorma::UN::Presentation::XMLConvert.new(toc: true)
     input = <<~"INPUT"
       <un-standard xmlns="https://www.metanorma.org/ns/un">
       <bibdata type="standard">
@@ -189,7 +189,7 @@ RSpec.describe IsoDoc::UN do
         <sections/>
         </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
+    presxml = Metanorma::UN::Presentation::XMLConvert.new(toc: true)
       .convert("test", input, true)
     doc = word_document(presxml, toc: true)
     expect(word_paragraphs(doc, "Masthead")).to eq(["United Nations"])
@@ -313,7 +313,7 @@ RSpec.describe IsoDoc::UN do
           </preface><sections/>
           </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
+    presxml = Metanorma::UN::Presentation::XMLConvert.new(toc: true)
       .convert("test", input, true)
     doc = word_document(presxml, toc: false)
     expect(word_sections(doc).size).to eq(2)
@@ -330,7 +330,7 @@ RSpec.describe IsoDoc::UN do
           <sections><clause id="A"><title depth="1">A</title></clause></sections>
           </un-standard>
     INPUT
-    presxml = IsoDoc::UN::PresentationXMLConvert.new(toc: true)
+    presxml = Metanorma::UN::Presentation::XMLConvert.new(toc: true)
       .convert("test", input, true)
     doc = word_document(presxml, toc: true)
     expect(word_sections(doc).size).to eq(3)

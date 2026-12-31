@@ -1,10 +1,11 @@
-require "isodoc"
+require "metanorma/presentation"
 require "rhoella"
 require "iso-639"
 
-module IsoDoc
+module Metanorma
   module UN
-    class Metadata < IsoDoc::Metadata
+    module Presentation
+    class Metadata < Metanorma::Presentation::Metadata
       def initialize(lang, script, locale, labels)
         super
         here = File.dirname(__FILE__)
@@ -100,4 +101,5 @@ module IsoDoc
       end
     end
   end
+end
 end

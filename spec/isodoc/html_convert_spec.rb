@@ -4,7 +4,7 @@ require_relative "../support/docx_helper"
 logoloc = File.expand_path(File.join(File.dirname(__FILE__),
                                      "..", "..", "lib", "isodoc", "un", "html"))
 
-RSpec.describe IsoDoc::UN do
+RSpec.describe Metanorma::UN do
   include DocxHelper
 
   it "processes section names without paragraph content" do
@@ -372,7 +372,7 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
   end
@@ -657,7 +657,7 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
@@ -1035,7 +1035,7 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
     doc = word_document(presxml)
@@ -1589,7 +1589,7 @@ RSpec.describe IsoDoc::UN do
    </bibliography>
 </un-standard>
     OUTPUT
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(output)
   end
@@ -1786,7 +1786,7 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert
 .new({ suppressheadingnumbers: true }.merge(presxml_options))
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
@@ -2004,7 +2004,7 @@ RSpec.describe IsoDoc::UN do
 </un-standard>
     OUTPUT
 
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
 .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(presxml)
     doc = word_document(presxml)
@@ -2140,7 +2140,7 @@ RSpec.describe IsoDoc::UN do
    </bibliography>
 </un-standard>
     OUTPUT
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))))
       .to be_xml_equivalent_to Xml::C14n.format(output)
   end
@@ -2274,7 +2274,7 @@ RSpec.describe IsoDoc::UN do
    </sections>
 </un-standard>
     OUTPUT
-    expect(Xml::C14n.format(strip_guid(IsoDoc::UN::PresentationXMLConvert.new(presxml_options)
+    expect(Xml::C14n.format(strip_guid(Metanorma::UN::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .sub(%r{<localized-strings>.*</localized-strings>}m, ""))))
       .to be_xml_equivalent_to Xml::C14n.format(output)

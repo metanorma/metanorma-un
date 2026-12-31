@@ -1,9 +1,14 @@
 require_relative "init"
-require "isodoc"
+require "metanorma/presentation"
 
-module IsoDoc
+module Metanorma
   module UN
-    class PresentationXMLConvert < IsoDoc::PresentationXMLConvert
+    module Presentation
+    class XMLConvert < Metanorma::Presentation::XMLConvert
+
+      def presentation_xml_converter
+        self.class.new(language: @lang, script: @script)
+      end
       def initialize(options)
         super
         @toc = options[:toc]
@@ -44,4 +49,5 @@ module IsoDoc
       include Init
     end
   end
+end
 end
